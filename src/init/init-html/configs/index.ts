@@ -1,3 +1,4 @@
+export * from './answer-pagination';
 export * from './basic-show';
 export * from './default-function';
 export * from './filter';

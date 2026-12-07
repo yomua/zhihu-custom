@@ -1,4 +1,5 @@
 import { canCopy } from '../components/copy';
+import { myAnswerPagination } from '../components/answer-pagination';
 import { previewGIF } from '../components/image';
 import { fnJustNumberInAction } from '../components/just-number';
 import { initLinkChanger } from '../components/link';
@@ -100,6 +101,7 @@ async function runFastTasks() {
 
   myListenSearchListItem.init();
   myListenAnswer.init();
+  myAnswerPagination.init();
   myListenUserHomeList.init();
 }
 

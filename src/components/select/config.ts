@@ -61,6 +61,15 @@ export enum EHomeContentOpen {
   自动展开内容 = '1',
 }
 
+/** 回答分页每页数量 */
+export enum EAnswerPaginationSize {
+  '10条' = '10',
+  '20条' = '20',
+  '30条' = '30',
+  '50条' = '50',
+  '100条' = '100',
+}
+
 /** select 选择框 */
 export const OPTIONS_MAP: Record<string, IOptionItem[]> = {
   // 替换知乎直达为搜索
@@ -110,6 +119,14 @@ export const OPTIONS_MAP: Record<string, IOptionItem[]> = {
     { label: '默认', value: EVideoInAnswerArticle.默认 },
     { label: '修改为链接', value: EVideoInAnswerArticle.修改为链接 },
     { label: '隐藏视频/过滤视频回答', value: EVideoInAnswerArticle.隐藏视频 },
+  ],
+  // 回答分页每页数量
+  answerPaginationSize: [
+    { label: '10 条', value: EAnswerPaginationSize['10条'] },
+    { label: '20 条', value: EAnswerPaginationSize['20条'] },
+    { label: '30 条', value: EAnswerPaginationSize['30条'] },
+    { label: '50 条', value: EAnswerPaginationSize['50条'] },
+    { label: '100 条', value: EAnswerPaginationSize['100条'] },
   ],
   // 用户主页 - 动态、回答、文章收起/展开状态
   homeContentOpen: [

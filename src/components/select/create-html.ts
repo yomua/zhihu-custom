@@ -1,6 +1,7 @@
 import { createHTMLFormItem } from '../../init/init-html/common-html';
 import { initImagePreview } from '../../init/init-image-preview';
 import { dom, domA, myStorage } from '../../tools';
+import { myAnswerPagination } from '../answer-pagination';
 import { myListenAnswer } from '../listen-answer';
 import { myListenList } from '../listen-list';
 import { mySize } from '../size';
@@ -62,6 +63,9 @@ export const createHTMLMySelect = (domMain: HTMLElement) => {
             changeVideoStyle();
             myListenList.restart();
             myListenAnswer.restart();
+            break;
+          case 'answerPaginationSize':
+            myAnswerPagination.restart();
             break;
           case 'linkShopping':
           case 'zoomListVideoType':

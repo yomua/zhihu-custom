@@ -1,4 +1,5 @@
 import { dom, domById, myStorage } from '../tools';
+import { myAnswerPagination } from './answer-pagination';
 import { INPUT_NAME_THEME, INPUT_NAME_THEME_DARK, INPUT_NAME_ThEME_LIGHT, myBackground, onUseThemeDark } from './background';
 import { changeReplaceBlockUserSwitchDisabled } from './black-list';
 import { appendHiddenStyle } from './hidden';
@@ -81,6 +82,7 @@ export const fnChanger = async (ev: HTMLInputElement) => {
     titleIco: changeICO,
     showGIFinDialog: previewGIF,
     questionCreatedAndModifiedTime: addQuestionTime,
+    answerPagination: () => myAnswerPagination.restart(),
     highlightOriginal: () => myListenList.restart(),
     listOutPutNotInterested: () => myListenList.restart(),
     articleCreateTimeToTop: addArticleTime,

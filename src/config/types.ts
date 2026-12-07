@@ -475,6 +475,12 @@ export interface IPfConfig extends IConfigHidden, IConfigFilter, IConfigSuspensi
   userHomeContentTimeTop?: boolean;
   /** 一键获取回答链接 */
   copyAnswerLink?: boolean;
+  /** 回答列表分页模式（仅问题页生效，需开启接口拦截） */
+  answerPagination?: boolean;
+  /** 回答分页每页数量 10/20/30/50/100 */
+  answerPaginationSize?: string;
+  /** 回答分页切换页面后回到回答列表顶部 */
+  answerPaginationScrollTop?: boolean;
   /** 时间戳 */
   t?: number;
   // /** 去除热词点击搜索 */

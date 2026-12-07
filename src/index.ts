@@ -1,4 +1,5 @@
 import { checkThemeDarkOrLight, myBackground } from './components/background';
+import { myAnswerPagination } from './components/answer-pagination';
 import { interceptResponseForBlocked, topBlockUser } from './components/black-list';
 import { initBlockedWords } from './components/blocked-words';
 import { canCopy, eventCopy } from './components/copy';
@@ -105,7 +106,13 @@ import { INNER_CSS } from './web-resources';
           });
         }
 
-        return originFetch(url, opt).then((res) => {
+        // 回答分页：问题页 feeds 请求交给分页模块接管（按每页条数计算 limit/连续请求补足；数据足够时挂起，阻断滚动无限加载）
+        const reqUrl: string = typeof url === 'string' ? url : (url && url.url) || String(url);
+        const request = /\/api\/v4\/questions\/[^/]+\/feeds/.test(reqUrl)
+          ? myAnswerPagination.fetchFeeds(originFetch, url, reqUrl, opt)
+          : originFetch(url, opt);
+
+        return request.then((res) => {
           // 推荐列表
           interceptionResponse(res, /\/api\/v3\/feed\/topstory\/recommend/, (r) => {
             myListenList.dataLoad();
@@ -132,6 +139,7 @@ import { INNER_CSS } from './web-resources';
             myListenAnswer.dataLoad();
             const answerTargets = r.data.map((i: any) => formatDataToHump(i.target));
             findRemoveAnswers(answerTargets);
+            myAnswerPagination.onFeedsResponse(r, res.url);
           });
           interceptResponseForBlocked(res, opt);
 
@@ -243,6 +251,7 @@ import { INNER_CSS } from './web-resources';
     myListenList.reset();
     myListenSearchListItem.reset();
     myListenAnswer.reset();
+    myAnswerPagination.reset();
     myListenUserHomeList.reset();
   };
   /** history 变化 */

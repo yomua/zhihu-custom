@@ -11,7 +11,7 @@ import { store } from '../../store';
 import { dom, domC } from '../../tools';
 import { INNER_HTML } from '../../web-resources';
 import { createHTMLFormBoxSwitch, createHTMLFormItem } from './common-html';
-import { BASIC_SHOW, DEFAULT_FUNCTION, FILTER_LIST, HIGH_PERFORMANCE } from './configs';
+import { ANSWER_PAGINATION, BASIC_SHOW, DEFAULT_FUNCTION, FILTER_LIST, HIGH_PERFORMANCE } from './configs';
 
 /** 添加修改器内元素 */
 export const initHTML = () => {
@@ -28,6 +28,14 @@ export const initHTML = () => {
   dom('#CTZ_BASIS_SHOW_CONTENT', nDomMain)!.innerHTML = createHTMLFormBoxSwitch(BASIC_SHOW);
   // 高性能
   dom('#CTZ_HIGH_PERFORMANCE', nDomMain)!.innerHTML = createHTMLFormBoxSwitch(HIGH_PERFORMANCE);
+  // 回答分页
+  dom('#CTZ_ANSWER_PAGINATION', nDomMain)!.innerHTML =
+    createHTMLFormBoxSwitch(ANSWER_PAGINATION) +
+    createHTMLFormItem({
+      label: '每页回答数量',
+      value: '<div class="ctz-select" name="answerPaginationSize"></div>',
+      tooltip: '切换后需重新加载当前问题的分页',
+    });
   // 列表内容屏蔽
   dom('#CTZ_FILTER_LIST_CONTENT', nDomMain)!.innerHTML = createHTMLFormBoxSwitch(FILTER_LIST);
 

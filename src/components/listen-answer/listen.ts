@@ -89,6 +89,7 @@ const processingData = async (nodes: NodeListOf<HTMLElement>) => {
     showBlockUserTagType,
     blockWordsAnswer = [],
     highPerformanceAnswer,
+    answerPagination,
   } = config;
   const blockedUserMap = new Map(getAllBlockedUsers(config).map((item) => [item.id, item]));
   const blockWordPatterns = createWordPatterns(blockWordsAnswer);
@@ -187,7 +188,8 @@ const processingData = async (nodes: NodeListOf<HTMLElement>) => {
     }
   }
 
-  if (highPerformanceAnswer) {
+  // 回答分页模式开启时不再删除旧回答，由分页切片控制展示，避免与分页互相破坏
+  if (highPerformanceAnswer && !answerPagination) {
     setTimeout(() => {
       const nodes = domA('.AnswersNavWrapper .List-item');
       if (nodes.length > 30) {
