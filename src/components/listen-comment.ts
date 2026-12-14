@@ -86,9 +86,9 @@ export const doListenComment = async () => {
   }
 
   nodeCommentInPages.forEach((item) => formatComments(item));
-  nodeCommentInPages.forEach((item) => formatComments(item, '.css-13445jb'));
+  nodeCommentInPages.forEach((item) => formatComments(item, '.css-ivj5f8'));
   nodeCommentDialogs.forEach((item) => formatComments(item));
-  nodeCommentDialogs.forEach((item) => formatComments(item, '.css-13445jb'));
+  nodeCommentDialogs.forEach((item) => formatComments(item, '.css-ivj5f8'));
 
   if (clickMarkCloseCommentDialog) {
     /** 评论弹窗背景 */
@@ -124,7 +124,7 @@ const replaceBlockedCommentContent = (item: HTMLElement, commentBoxClass: string
 };
 
 /** 处理评论 */
-const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.css-jp43l4') => {
+const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.css-ivj5f8') => {
   if (!nodeComments) return;
   // 评论加载中
   if (nodeComments.querySelector('.css-1t6pvna') || nodeComments.querySelector('.BounceLoading')) {
@@ -234,7 +234,7 @@ const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.cs
     //   };
     // });
 
-    formatComments(item, '.css-1kwt8l8');
+    formatComments(item, '.css-ivj5f8');
   }
 };
 

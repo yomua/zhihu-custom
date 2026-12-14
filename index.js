@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         知乎修改器🤜重置更新版 - 持续更新🤛
 // @namespace    http://tampermonkey.net/
-// @version      5.22.1
+// @version      5.22.2
 // @description  知乎高性能模式，页面模块自定义隐藏，列表及回答内容过滤，保存浏览历史记录，推荐页内容缓存，一键邀请，复制代码块删除版权信息，列表种类和关键词强过滤并自动调用「不感兴趣」接口，屏蔽用户回答，视频下载，设置自动收起所有长回答或自动展开所有回答，移除登录提示弹窗，设置过滤故事档案局和盐选科普回答等知乎官方账号回答，手动调节文字大小，切换主题及深色模式调整，隐藏知乎热搜，列表添加标签种类，去除广告，设置购买链接显示方式，收藏夹内容、回答、文章导出为PDF，一键移除所有屏蔽选项，外链直接打开，键盘左右切换预览图片，快捷键收起时修正定位，更多功能请在插件里体验...
 // @compatible   edge Violentmonkey
 // @compatible   edge Tampermonkey
@@ -5048,9 +5048,9 @@
       return;
     }
     nodeCommentInPages.forEach((item) => formatComments(item));
-    nodeCommentInPages.forEach((item) => formatComments(item, ".css-13445jb"));
+    nodeCommentInPages.forEach((item) => formatComments(item, ".css-ivj5f8"));
     nodeCommentDialogs.forEach((item) => formatComments(item));
-    nodeCommentDialogs.forEach((item) => formatComments(item, ".css-13445jb"));
+    nodeCommentDialogs.forEach((item) => formatComments(item, ".css-ivj5f8"));
     if (clickMarkCloseCommentDialog) {
       const nodeCommentMark = dom(".css-5ym188");
       if (nodeCommentMark) {
@@ -5078,7 +5078,7 @@
     commentContent.classList.add(CLASS_BLOCKED_CONTENT_REPLACEMENT4);
     fnLog(`已将黑名单用户的评论替换为 ***，${blockedUser.name}`);
   };
-  var formatComments = async (nodeComments, commentBoxClass = ".css-jp43l4") => {
+  var formatComments = async (nodeComments, commentBoxClass = ".css-ivj5f8") => {
     if (!nodeComments) return;
     if (nodeComments.querySelector(".css-1t6pvna") || nodeComments.querySelector(".BounceLoading")) {
       setTimeout(() => {
@@ -5162,7 +5162,7 @@
       if (blockedUserToReplace) {
         replaceBlockedCommentContent(item, commentBoxClass, blockedUserToReplace, showBlockUserTagType);
       }
-      formatComments(item, ".css-1kwt8l8");
+      formatComments(item, ".css-ivj5f8");
     }
   };
   var closeCommentDialog = () => {
