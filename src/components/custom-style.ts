@@ -4,7 +4,8 @@ import { dom, fnAppendStyle, myStorage } from '../tools';
 export const myCustomStyle = {
   init: async function () {
     const { customizeCss = '' } = await myStorage.getConfig();
-    (dom('[name="textStyleCustom"]') as HTMLTextAreaElement).value = customizeCss;
+    (dom('[name="textStyleCustom"]') as HTMLTextAreaElement).value =
+      customizeCss;
     this.change(customizeCss);
   },
   change: (innerCus: string) => fnAppendStyle('CTZ_STYLE_CUSTOM', innerCus),

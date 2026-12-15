@@ -1,5 +1,3 @@
-
-
 export interface IZhihuArticlesDataItem {
   updated: number;
   author: Author;

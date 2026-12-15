@@ -1,4 +1,3 @@
-
 /** 解决视频自动播放问题 */
 export const fixVideoAutoPlay = () => {
   // 拦截 video.play() 指令

@@ -426,7 +426,8 @@ const HIDDEN_ITEM_LIST: IHiddenItem = {
   ],
 };
 
-const AnswerRightHidden = '.Question-sideColumn{display: none!important;}.Question-mainColumn{width: auto;}';
+const AnswerRightHidden =
+  '.Question-sideColumn{display: none!important;}.Question-mainColumn{width: auto;}';
 
 /** 回答 */
 const HIDDEN_ITEM_ANSWER: IHiddenItem = {
@@ -830,16 +831,32 @@ export const HIDDEN_ARRAY_MORE = [
     value: '.SearchSideBar{display: none}',
   },
   {
-    keys: ['hiddenHomeCreatorEntrance', 'hiddenHomeRecommendFollow', 'hiddenHomeCategory', 'hiddenHomeCategoryMore', 'hiddenHomeFooter'],
+    keys: [
+      'hiddenHomeCreatorEntrance',
+      'hiddenHomeRecommendFollow',
+      'hiddenHomeCategory',
+      'hiddenHomeCategoryMore',
+      'hiddenHomeFooter',
+    ],
     value: '.Topstory-mainColumn{margin: 0 auto;}',
   },
   {
-    keys: ['hiddenHomeListTabFollow', 'hiddenHomeListTabRecommend', 'hiddenHomeListTabHot', 'hiddenHomeListTabVideo'],
+    keys: [
+      'hiddenHomeListTabFollow',
+      'hiddenHomeListTabRecommend',
+      'hiddenHomeListTabHot',
+      'hiddenHomeListTabVideo',
+    ],
     value: '.Topstory-container .TopstoryTabs{display: none}',
   },
   {
-    keys: ['hiddenTopicRightNumberBoard', 'hiddenTopicRightParentChild', 'hiddenTopicRightFooter'],
-    value: '[data-za-detail-view-path-module="TopicItem"]>div:nth-child(2){display: none;}',
+    keys: [
+      'hiddenTopicRightNumberBoard',
+      'hiddenTopicRightParentChild',
+      'hiddenTopicRightFooter',
+    ],
+    value:
+      '[data-za-detail-view-path-module="TopicItem"]>div:nth-child(2){display: none;}',
   },
   {
     keys: ['hiddenHeaderEducationLearning', 'hiddenHeaderConsult'],

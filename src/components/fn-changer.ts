@@ -1,13 +1,22 @@
 import { dom, domById, myStorage } from '../tools';
 import { myAnswerPagination } from './answer-pagination';
-import { INPUT_NAME_THEME, INPUT_NAME_THEME_DARK, INPUT_NAME_ThEME_LIGHT, myBackground, onUseThemeDark } from './background';
+import {
+  INPUT_NAME_THEME,
+  INPUT_NAME_THEME_DARK,
+  INPUT_NAME_ThEME_LIGHT,
+  myBackground,
+  onUseThemeDark,
+} from './background';
 import { changeReplaceBlockUserSwitchDisabled } from './black-list';
 import { appendHiddenStyle } from './hidden';
 import { previewGIF } from './image';
 import { myListenList } from './listen-list';
 import { changeICO, changeTitle } from './page-title';
 import { mySize } from './size';
-import { onChangeSuspensionSwitch, suspensionPickupAttribute } from './suspension';
+import {
+  onChangeSuspensionSwitch,
+  suspensionPickupAttribute,
+} from './suspension';
 import { addArticleTime, addQuestionTime } from './time';
 
 /** 更改编辑器方法 */
@@ -122,7 +131,7 @@ export const fnChanger = async (ev: HTMLInputElement) => {
       confirm(
         !checked
           ? '关闭接口拦截，确认后将刷新页面。\n「黑名单设置；外置不感兴趣；快速屏蔽用户；回答、文章和收藏夹导出」功能将不可用。'
-          : '开启接口拦截，确认后将刷新页面。\n如遇到知乎页面无法显示数据的情况请尝试关闭接口拦截。'
+          : '开启接口拦截，确认后将刷新页面。\n如遇到知乎页面无法显示数据的情况请尝试关闭接口拦截。',
       )
     ) {
       await myStorage.updateConfigItem('fetchInterceptStatus', checked);

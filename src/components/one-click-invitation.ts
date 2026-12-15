@@ -24,9 +24,13 @@ export const initOneClickInvitation = () => {
       };
 
       const fnToInviteAll = () => {
-        const nodeInvites = domA('.QuestionInvitation .ContentItem-extra button') as NodeListOf<HTMLButtonElement>;
+        const nodeInvites = domA(
+          '.QuestionInvitation .ContentItem-extra button',
+        ) as NodeListOf<HTMLButtonElement>;
         nodeInvites.forEach((item) => {
-          !item.disabled && !item.classList.contains('AutoInviteItem-button--closed') && item.click();
+          !item.disabled &&
+            !item.classList.contains('AutoInviteItem-button--closed') &&
+            item.click();
         });
       };
 

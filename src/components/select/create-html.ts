@@ -12,8 +12,12 @@ import { OPTIONS_MAP, SELECT_BASIS_SHOW } from './config';
 /** 创建自定义选择框和添加监听方法 */
 export const createHTMLMySelect = (domMain: HTMLElement) => {
   // 添加下拉选择
-  dom('#CTZ_BASIC_SHOW_SELECT', domMain)!.innerHTML = SELECT_BASIS_SHOW.map(({ label, value }) =>
-    createHTMLFormItem({ label, value: `<div class="ctz-select" name="${value}"></div>` })
+  dom('#CTZ_BASIC_SHOW_SELECT', domMain)!.innerHTML = SELECT_BASIS_SHOW.map(
+    ({ label, value }) =>
+      createHTMLFormItem({
+        label,
+        value: `<div class="ctz-select" name="${value}"></div>`,
+      }),
   ).join('');
 
   // 添加下拉选择内容
@@ -23,12 +27,19 @@ export const createHTMLMySelect = (domMain: HTMLElement) => {
       item.innerHTML =
         `<div class="ctz-select-input">${`<span class="ctz-select-value"></span>` + `<span class="ctz-select-icon">▾</span>`}</div>` +
         `<div class="ctz-option-box" data-name="mySelect" style="display: none">` +
-        OPTIONS_MAP[name].map(({ value, label }) => `<div data-value="${value}" class="ctz-option-item">${label}</div>`).join('') +
+        OPTIONS_MAP[name]
+          .map(
+            ({ value, label }) =>
+              `<div data-value="${value}" class="ctz-option-item">${label}</div>`,
+          )
+          .join('') +
         `</div>`;
 
       const itemInput = item.querySelector('.ctz-select-input') as HTMLElement;
       const itemValue = item.querySelector('.ctz-select-value') as HTMLElement;
-      const itemOptionBox = item.querySelector('.ctz-option-box') as HTMLElement;
+      const itemOptionBox = item.querySelector(
+        '.ctz-option-box',
+      ) as HTMLElement;
 
       const open = () => {
         if (item.dataset.open === 'true') {
@@ -90,12 +101,16 @@ export const createHTMLMySelect = (domMain: HTMLElement) => {
 export const closeAllSelect = () => {
   domA('.ctz-select').forEach((item) => {
     item.dataset.open = 'false';
-    (item.querySelector('.ctz-option-box') as HTMLElement).style.display = 'none';
+    (item.querySelector('.ctz-option-box') as HTMLElement).style.display =
+      'none';
   });
 };
 
 /** option 选择 */
-export const optionChoose = (itemOptionBox: HTMLElement, chooseOne?: HTMLElement) => {
+export const optionChoose = (
+  itemOptionBox: HTMLElement,
+  chooseOne?: HTMLElement,
+) => {
   itemOptionBox.querySelectorAll('.ctz-option-item').forEach((item) => {
     (item as HTMLElement).dataset.choose = 'false';
   });

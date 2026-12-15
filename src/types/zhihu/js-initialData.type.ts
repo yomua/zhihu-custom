@@ -579,7 +579,8 @@ interface InitialStateEntities {
 }
 
 interface Users {
-  [tokenOrMineId: string]: IJsInitialDataUsersAnSENI | E70F6A3A705944E97B40Cda9C54A732E;
+  [tokenOrMineId: string]:
+    IJsInitialDataUsersAnSENI | E70F6A3A705944E97B40Cda9C54A732E;
 }
 
 export interface IJsInitialDataUsersAnSENI {

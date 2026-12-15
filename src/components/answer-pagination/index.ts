@@ -24,7 +24,9 @@ type TFetch = (input: any, init?: RequestInit) => Promise<Response>;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** 解析 feeds 请求 URL 中的 order、offset、limit */
-const parseFeedsUrl = (url: string): { order: string; offset: number; limit: number } => {
+const parseFeedsUrl = (
+  url: string,
+): { order: string; offset: number; limit: number } => {
   const result = { order: 'default', offset: 0, limit: 0 };
   try {
     const u = new URL(url, location.origin);
@@ -36,7 +38,10 @@ const parseFeedsUrl = (url: string): { order: string; offset: number; limit: num
 };
 
 /** 转为同源相对地址（paging.next 可能是 http 绝对地址），可同时修改查询参数 */
-const toRelativeUrl = (url: string, query: Record<string, string> = {}): string => {
+const toRelativeUrl = (
+  url: string,
+  query: Record<string, string> = {},
+): string => {
   try {
     const u = new URL(url, location.origin);
     Object.keys(query).forEach((key) => u.searchParams.set(key, query[key]));
@@ -47,14 +52,19 @@ const toRelativeUrl = (url: string, query: Record<string, string> = {}): string 
 };
 
 /** 替换请求地址，原请求是 Request 对象时保留其 headers/signal 等信息 */
-const buildInput = (input: any, url: string): any => (input instanceof Request ? new Request(url, input) : url);
+const buildInput = (input: any, url: string): any =>
+  input instanceof Request ? new Request(url, input) : url;
 
 /** 用合并后的数据构造响应，保留原响应的 url 供拦截器匹配 */
 const buildMergedResponse = (origin: Response, body: any): Response => {
   const headers = new Headers(origin.headers);
   headers.delete('content-length');
   headers.delete('content-encoding');
-  const res = new Response(JSON.stringify(body), { status: origin.status, statusText: origin.statusText, headers });
+  const res = new Response(JSON.stringify(body), {
+    status: origin.status,
+    statusText: origin.statusText,
+    headers,
+  });
   Object.defineProperty(res, 'url', { value: origin.url });
   return res;
 };
@@ -106,15 +116,23 @@ export const myAnswerPagination = {
    * - 数据不足：按「页码 × 每页条数 - 已加载数」计算 limit，不够则按 paging.next 连续请求并合并
    * - 数据已足：预取进内存并挂起，阻断滚动无限加载，翻页时再放行
    */
-  fetchFeeds: async function (doFetch: TFetch, input: any, url: string, opt?: RequestInit): Promise<Response> {
+  fetchFeeds: async function (
+    doFetch: TFetch,
+    input: any,
+    url: string,
+    opt?: RequestInit,
+  ): Promise<Response> {
     const config = await myStorage.getConfig();
-    if (!config.answerPagination || !location.pathname.includes('/question/')) return doFetch(input, opt);
+    if (!config.answerPagination || !location.pathname.includes('/question/'))
+      return doFetch(input, opt);
     this.pageSize = +(config.answerPaginationSize || 20) || 20;
 
     const { order, offset } = parseFeedsUrl(url);
     const key = `${location.pathname}::${order}`;
     // 排序切换或从头重拉：知乎将重置列表，已加载数视为 0
-    const isReset = (!!this.feedsKey && key !== this.feedsKey) || (offset === 0 && this.lastCount > this.pageSize);
+    const isReset =
+      (!!this.feedsKey && key !== this.feedsKey) ||
+      (offset === 0 && this.lastCount > this.pageSize);
     if (isReset) this.resetState();
     this.feedsKey = key;
     const count = isReset ? 0 : this.getItems().length;
@@ -124,9 +142,22 @@ export const myAnswerPagination = {
       const prefetched = doFetch(input, opt);
       prefetched.catch(() => {});
       await this.holdFeeds();
-      return this.fetchUntil(doFetch, input, url, opt, this.neededCount() - this.getItems().length, prefetched);
+      return this.fetchUntil(
+        doFetch,
+        input,
+        url,
+        opt,
+        this.neededCount() - this.getItems().length,
+        prefetched,
+      );
     }
-    return this.fetchUntil(doFetch, input, url, opt, this.neededCount() - count);
+    return this.fetchUntil(
+      doFetch,
+      input,
+      url,
+      opt,
+      this.neededCount() - count,
+    );
   },
 
   /** 获取至少 need 条数据：首次请求按需修改 limit，不足时按 paging.next 连续请求并合并成一个响应 */
@@ -140,7 +171,9 @@ export const myAnswerPagination = {
   ): Promise<Response> {
     this.inflight++;
     try {
-      const first = firstPromise ? await firstPromise : await this.fetchWithLimit(doFetch, input, url, opt, need);
+      const first = firstPromise
+        ? await firstPromise
+        : await this.fetchWithLimit(doFetch, input, url, opt, need);
       if (need <= 0 || !first.ok || this.chainable === false) return first;
       let body: any;
       try {
@@ -153,10 +186,18 @@ export const myAnswerPagination = {
       const data: any[] = [...body.data];
       let paging = body.paging;
       let times = 0;
-      while (data.length < need && paging && !paging.is_end && paging.next && times < FEEDS_REPEAT_MAX) {
+      while (
+        data.length < need &&
+        paging &&
+        !paging.is_end &&
+        paging.next &&
+        times < FEEDS_REPEAT_MAX
+      ) {
         times++;
         const nextUrl = this.limitRewritable
-          ? toRelativeUrl(paging.next, { limit: String(Math.min(need - data.length, FEEDS_LIMIT_MAX)) })
+          ? toRelativeUrl(paging.next, {
+              limit: String(Math.min(need - data.length, FEEDS_LIMIT_MAX)),
+            })
           : toRelativeUrl(paging.next);
         try {
           const res = await doFetch(buildInput(input, nextUrl), opt);
@@ -175,7 +216,9 @@ export const myAnswerPagination = {
         }
       }
       if (data.length === body.data.length) return first;
-      fnLog(`回答分页：连续请求 feeds ${times + 1} 次，合并得到 ${data.length} 条（需要 ${need} 条）`);
+      fnLog(
+        `回答分页：连续请求 feeds ${times + 1} 次，合并得到 ${data.length} 条（需要 ${need} 条）`,
+      );
       return buildMergedResponse(first, { ...body, data, paging });
     } finally {
       this.inflight--;
@@ -183,11 +226,25 @@ export const myAnswerPagination = {
   },
 
   /** 按需要的数量改写 limit 发起请求；接口不接受（如签名校验失败）时回退为原始请求 */
-  fetchWithLimit: async function (doFetch: TFetch, input: any, url: string, opt: RequestInit | undefined, need: number): Promise<Response> {
+  fetchWithLimit: async function (
+    doFetch: TFetch,
+    input: any,
+    url: string,
+    opt: RequestInit | undefined,
+    need: number,
+  ): Promise<Response> {
     const limit = Math.min(Math.max(need, 1), FEEDS_LIMIT_MAX);
-    if (need <= 0 || this.limitRewritable === false || parseFeedsUrl(url).limit === limit) return doFetch(input, opt);
+    if (
+      need <= 0 ||
+      this.limitRewritable === false ||
+      parseFeedsUrl(url).limit === limit
+    )
+      return doFetch(input, opt);
     try {
-      const res = await doFetch(buildInput(input, toRelativeUrl(url, { limit: String(limit) })), opt);
+      const res = await doFetch(
+        buildInput(input, toRelativeUrl(url, { limit: String(limit) })),
+        opt,
+      );
       if (res.ok) {
         this.limitRewritable = true;
         return res;
@@ -274,7 +331,9 @@ export const myAnswerPagination = {
   /** 关闭功能或重置时：移除分页栏，恢复全部回答显示与原生无限滚动 */
   restore: function () {
     this.releaseHeld();
-    domA(`.${CLASS_PAGINATION_HIDDEN}`).forEach((item: HTMLElement) => item.classList.remove(CLASS_PAGINATION_HIDDEN));
+    domA(`.${CLASS_PAGINATION_HIDDEN}`).forEach((item: HTMLElement) =>
+      item.classList.remove(CLASS_PAGINATION_HIDDEN),
+    );
     const bar = document.getElementById(ID_PAGINATION_BAR);
     bar && bar.remove();
     this.active = false;
@@ -287,7 +346,9 @@ export const myAnswerPagination = {
 
   /** 当前有效回答列表（跳过被规则屏蔽的项） */
   getItems: function (): HTMLElement[] {
-    return Array.from(domA(ANSWER_ITEM_SELECTOR)).filter((item: HTMLElement) => !item.classList.contains(CLASS_RULE_HIDDEN));
+    return Array.from(domA(ANSWER_ITEM_SELECTOR)).filter(
+      (item: HTMLElement) => !item.classList.contains(CLASS_RULE_HIDDEN),
+    );
   },
 
   /** 已加载内容折算的总页数（仅当到底后为真实末页） */
@@ -307,7 +368,8 @@ export const myAnswerPagination = {
 
     const totalPages = Math.max(1, Math.ceil(count / this.pageSize));
     // 加载中不回退页码，避免翻页预取过程中被 resize 触发的 update 拉回上一页
-    if (!this.loading && this.currentPage > totalPages) this.currentPage = totalPages;
+    if (!this.loading && this.currentPage > totalPages)
+      this.currentPage = totalPages;
 
     const start = (this.currentPage - 1) * this.pageSize;
     items.forEach((item: HTMLElement, index: number) => {
@@ -353,7 +415,11 @@ export const myAnswerPagination = {
   ensureLoaded: async function (needed: number) {
     if (this.loading) return;
     let attempts = 0;
-    while (this.getItems().length < needed && !(this.isEnd || this.localEnd) && attempts < 50) {
+    while (
+      this.getItems().length < needed &&
+      !(this.isEnd || this.localEnd) &&
+      attempts < 50
+    ) {
       attempts++;
       this.loading = true;
       this.setBarLoading(true);
@@ -419,7 +485,10 @@ export const myAnswerPagination = {
     if (!bar) return;
     refreshBarState(bar, {
       page: this.currentPage,
-      totalPages: Math.max(1, Math.ceil(this.getItems().length / this.pageSize)),
+      totalPages: Math.max(
+        1,
+        Math.ceil(this.getItems().length / this.pageSize),
+      ),
       count: this.getItems().length,
       loading,
       end: this.isEnd || this.localEnd,
@@ -441,7 +510,11 @@ interface IBarState {
 const createPaginationBar = (): HTMLElement => {
   const bar = domC('div', { id: ID_PAGINATION_BAR });
   const createButton = (innerText: string, onClick: () => void) => {
-    const btn = domC('button', { className: 'ctz-pagination-btn', innerText, type: 'button' });
+    const btn = domC('button', {
+      className: 'ctz-pagination-btn',
+      innerText,
+      type: 'button',
+    });
     btn.onclick = (e) => {
       e.preventDefault();
       onClick();
@@ -450,18 +523,36 @@ const createPaginationBar = (): HTMLElement => {
   };
   const info = domC('span', { className: 'ctz-pagination-info' });
   const status = domC('span', { className: 'ctz-pagination-status' });
-  const inputJump = domC('input', { className: 'ctz-pagination-input', type: 'number', min: '1' }) as HTMLInputElement;
+  const inputJump = domC('input', {
+    className: 'ctz-pagination-input',
+    type: 'number',
+    min: '1',
+  }) as HTMLInputElement;
 
   bar.appendChild(createButton('« 首页', () => myAnswerPagination.go(1)));
-  bar.appendChild(createButton('‹ 上一页', () => myAnswerPagination.go(myAnswerPagination.currentPage - 1)));
+  bar.appendChild(
+    createButton('‹ 上一页', () =>
+      myAnswerPagination.go(myAnswerPagination.currentPage - 1),
+    ),
+  );
   bar.appendChild(info);
-  bar.appendChild(createButton('下一页 ›', () => myAnswerPagination.go(myAnswerPagination.currentPage + 1)));
-  bar.appendChild(createButton('末页 »', () => myAnswerPagination.go(myAnswerPagination.totalPagesKnown())));
+  bar.appendChild(
+    createButton('下一页 ›', () =>
+      myAnswerPagination.go(myAnswerPagination.currentPage + 1),
+    ),
+  );
+  bar.appendChild(
+    createButton('末页 »', () =>
+      myAnswerPagination.go(myAnswerPagination.totalPagesKnown()),
+    ),
+  );
   bar.appendChild(inputJump);
-  bar.appendChild(createButton('跳转', () => {
-    const page = +inputJump.value;
-    if (page > 0) myAnswerPagination.go(page);
-  }));
+  bar.appendChild(
+    createButton('跳转', () => {
+      const page = +inputJump.value;
+      if (page > 0) myAnswerPagination.go(page);
+    }),
+  );
   bar.appendChild(createButton('重试', () => myAnswerPagination.retry()));
   bar.appendChild(status);
   return bar;
@@ -469,7 +560,9 @@ const createPaginationBar = (): HTMLElement => {
 
 /** 刷新分页栏文案与按钮禁用态 */
 const refreshBarState = (bar: HTMLElement, state: IBarState) => {
-  const buttons = Array.from(bar.querySelectorAll('.ctz-pagination-btn')) as HTMLButtonElement[];
+  const buttons = Array.from(
+    bar.querySelectorAll('.ctz-pagination-btn'),
+  ) as HTMLButtonElement[];
   const btnFirst = buttons[0];
   const btnPrev = buttons[1];
   const btnNext = buttons[2];
@@ -486,7 +579,10 @@ const refreshBarState = (bar: HTMLElement, state: IBarState) => {
   if (btnFirst) btnFirst.disabled = state.loading || state.page <= 1;
   if (btnPrev) btnPrev.disabled = state.loading || state.page <= 1;
   if (btnNext) btnNext.disabled = state.loading || state.end;
-  if (btnLast) btnLast.disabled = state.loading || !state.end || state.page >= state.totalPages;
+  if (btnLast)
+    btnLast.disabled =
+      state.loading || !state.end || state.page >= state.totalPages;
   if (btnJump) btnJump.disabled = state.loading;
-  if (btnRetry) btnRetry.style.display = state.end && !state.loading ? '' : 'none';
+  if (btnRetry)
+    btnRetry.style.display = state.end && !state.loading ? '' : 'none';
 };

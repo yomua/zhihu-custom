@@ -1,4 +1,4 @@
-import { dom, domC, message, myStorage } from "../tools";
+import { dom, domC, message, myStorage } from '../tools';
 
 interface IFindDomName {
   /** 列表标题屏蔽词 */
@@ -25,7 +25,7 @@ const onRemove = async (e: MouseEvent, key: IKeyofDomName) => {
   domItem.remove();
   myStorage.updateConfigItem(
     key,
-    (config[key] || []).filter((i: string) => i !== title)
+    (config[key] || []).filter((i: string) => i !== title),
   );
 };
 
@@ -50,16 +50,28 @@ const onAddWord = async (target: HTMLInputElement, key: IKeyofDomName) => {
 export const initBlockedWords = async () => {
   const config = await myStorage.getConfig();
   const arr = [
-    { domFind: dom(BLOCK_WORDS_LIST), name: 'filterKeywords', domInput: dom('[name="inputBlockedWord"]') },
-    { domFind: dom(BLOCK_WORDS_ANSWER), name: 'blockWordsAnswer', domInput: dom('[name="inputBlockedWordAnswer"]') },
+    {
+      domFind: dom(BLOCK_WORDS_LIST),
+      name: 'filterKeywords',
+      domInput: dom('[name="inputBlockedWord"]'),
+    },
+    {
+      domFind: dom(BLOCK_WORDS_ANSWER),
+      name: 'blockWordsAnswer',
+      domInput: dom('[name="inputBlockedWordAnswer"]'),
+    },
   ];
   for (let i = 0, len = arr.length; i < len; i++) {
     const { domFind, name, domInput } = arr[i];
     if (domFind) {
-      const children = (config[name] || []).map((i: string) => `<span class="ctz-filter-word-remove">${i}</span>`).join('');
+      const children = (config[name] || [])
+        .map((i: string) => `<span class="ctz-filter-word-remove">${i}</span>`)
+        .join('');
       domFind.innerHTML = children || '';
       domFind.onclick = (e) => onRemove(e, name as IKeyofDomName);
     }
-    domInput && (domInput.onchange = (e) => onAddWord(e.target as HTMLInputElement, name as IKeyofDomName));
+    domInput &&
+      (domInput.onchange = (e) =>
+        onAddWord(e.target as HTMLInputElement, name as IKeyofDomName));
   }
 };

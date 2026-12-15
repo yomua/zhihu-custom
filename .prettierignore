@@ -1,0 +1,19 @@
+# 依赖与构建产物
+node_modules
+dist
+coverage
+build-config
+# 根目录 index.js 为 esbuild 打包产物（envEnd 生成），不参与格式化
+index.js
+*.min.js
+
+# 版本控制与编辑器目录
+.git
+.github
+.vscode
+.idea
+
+# 锁文件
+yarn.lock
+package-lock.json
+pnpm-lock.yaml

@@ -22,7 +22,10 @@ export const myPageFilterSetting = {
       domA('.Tag button').forEach((item) => item.click());
     };
     domA('.css-j2uawy').forEach((item) => {
-      if (/已屏蔽话题/.test(item.innerText) && !item.querySelector('.ctz-button')) {
+      if (
+        /已屏蔽话题/.test(item.innerText) &&
+        !item.querySelector('.ctz-button')
+      ) {
         item.appendChild(nButton);
       }
     });

@@ -16,7 +16,9 @@ export const echoMySelect = async () => {
     domValue.dataset.value = currentOption.value;
     domValue.textContent = currentOption.label;
     const itemOptionBox = item.querySelector('.ctz-option-box') as HTMLElement;
-    const itemChoose = itemOptionBox.querySelector(`.ctz-option-item[data-value="${currentOption.value}"]`);
+    const itemChoose = itemOptionBox.querySelector(
+      `.ctz-option-item[data-value="${currentOption.value}"]`,
+    );
     optionChoose(itemOptionBox, itemChoose as HTMLElement | undefined);
   });
 };

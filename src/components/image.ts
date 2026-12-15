@@ -6,11 +6,18 @@ const callbackGIF: MutationCallback = async (mutationsList) => {
   const target = mutationsList[0].target as HTMLElement;
   const targetClassList = target.classList;
   const { showGIFinDialog } = await myStorage.getConfig();
-  if (!(targetClassList.contains('isPlaying') && !targetClassList.contains('css-1isopsn') && showGIFinDialog)) return;
+  if (!(
+    targetClassList.contains('isPlaying') &&
+    !targetClassList.contains('css-1isopsn') &&
+    showGIFinDialog
+  ))
+    return;
   const nodeVideo = target.querySelector('video');
   const nodeImg = target.querySelector('img');
   const srcImg = nodeImg ? nodeImg.src : '';
-  nodeVideo ? myPreview.open(nodeVideo.src, target, true) : myPreview.open(srcImg, target);
+  nodeVideo
+    ? myPreview.open(nodeVideo.src, target, true)
+    : myPreview.open(srcImg, target);
 };
 
 const observerGIF = new MutationObserver(callbackGIF);
@@ -24,7 +31,10 @@ export async function previewGIF() {
     for (let i = 0, len = nodeGIFs.length; i < len; i++) {
       const item = nodeGIFs[i];
       item.classList.add('ctz-processed');
-      observerGIF.observe(item, { attributes: true, attributeFilter: ['class'] });
+      observerGIF.observe(item, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
     }
   } else {
     observerGIF.disconnect();
@@ -36,14 +46,25 @@ export async function previewGIF() {
  * @param nodeImage 对应的原图
  * @returns {{width: number, height: number, top: number, left: number, scaleX: number, scaleY: number}}
  */
-export const formatPreviewSize = (nodeImage: HTMLImageElement): { width: number; height: number; top: number; left: number; scaleX: number; scaleY: number } => {
+export const formatPreviewSize = (
+  nodeImage: HTMLImageElement,
+): {
+  width: number;
+  height: number;
+  top: number;
+  left: number;
+  scaleX: number;
+  scaleY: number;
+} => {
   const { innerWidth, innerHeight } = window;
   /** 写死的內联样式宽度 */
   const DIALOG_INNER_WIDTH = 240;
   /** 原本真实的宽度 */
-  const ralWidth = +`${nodeImage.getAttribute('data-rawwidth') || nodeImage.getAttribute('width')}`;
+  const ralWidth =
+    +`${nodeImage.getAttribute('data-rawwidth') || nodeImage.getAttribute('width')}`;
   /** 原本真实的高度 */
-  const ralHeight = +`${nodeImage.getAttribute('data-rawheight') || nodeImage.getAttribute('height')}`;
+  const ralHeight =
+    +`${nodeImage.getAttribute('data-rawheight') || nodeImage.getAttribute('height')}`;
   /** 原图 */
   const originSrc = nodeImage.getAttribute('data-original') || nodeImage.src;
   /** 网页宽高比 */
@@ -98,7 +119,8 @@ export const formatPreviewSize = (nodeImage: HTMLImageElement): { width: number;
 
   // 最终宽度缩放比例
   const scaleX = finallyWidth / DIALOG_INNER_WIDTH;
-  const top = document.documentElement.scrollTop + (innerHeight / 2 - finallyHeight / 2);
+  const top =
+    document.documentElement.scrollTop + (innerHeight / 2 - finallyHeight / 2);
   const left = innerWidth / 2 - finallyWidth / 2;
 
   return {
@@ -117,15 +139,29 @@ export const keydownNextImage = (event: KeyboardEvent) => {
   const nodeImgDialog = dom('.css-ypb3io') as HTMLImageElement;
   if ((key === 'ArrowRight' || key === 'ArrowLeft') && nodeImgDialog) {
     const src = nodeImgDialog.src;
-    const nodeImage = domById('root')!.querySelector(`img[src="${src}"]`) || domById('root')!.querySelector(`img[data-original="${src}"]`);
-    const nodeContentInner = domP(nodeImage, 'class', 'RichContent-inner') || domP(nodeImage, 'class', 'Post-RichTextContainer') || domP(nodeImage, 'class', 'QuestionRichText');
+    const nodeImage =
+      domById('root')!.querySelector(`img[src="${src}"]`) ||
+      domById('root')!.querySelector(`img[data-original="${src}"]`);
+    const nodeContentInner =
+      domP(nodeImage, 'class', 'RichContent-inner') ||
+      domP(nodeImage, 'class', 'Post-RichTextContainer') ||
+      domP(nodeImage, 'class', 'QuestionRichText');
     if (nodeContentInner) {
-      const images = Array.from(nodeContentInner.querySelectorAll('img')) as HTMLImageElement[];
-      const index = images.findIndex((i) => i.src === src || i.getAttribute('data-original') === src);
-      const dialogChange = (nodeDialog: HTMLImageElement, nodeImage: HTMLImageElement) => {
+      const images = Array.from(
+        nodeContentInner.querySelectorAll('img'),
+      ) as HTMLImageElement[];
+      const index = images.findIndex(
+        (i) => i.src === src || i.getAttribute('data-original') === src,
+      );
+      const dialogChange = (
+        nodeDialog: HTMLImageElement,
+        nodeImage: HTMLImageElement,
+      ) => {
         /** 原图 */
-        const originSrc = nodeImage.getAttribute('data-original') || nodeImage.src;
-        const { width, height, top, left, scaleX, scaleY } = formatPreviewSize(nodeImage);
+        const originSrc =
+          nodeImage.getAttribute('data-original') || nodeImage.src;
+        const { width, height, top, left, scaleX, scaleY } =
+          formatPreviewSize(nodeImage);
         nodeDialog.src = originSrc;
         nodeDialog.style.cssText =
           nodeDialog.style.cssText +

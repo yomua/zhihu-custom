@@ -68,7 +68,9 @@
   var fnLog = (...str) => console.log("%c「知乎修改器」", "color: green;font-weight: bold;", ...str);
   var fnAppendStyle = (id, innerHTML) => {
     const element = domById(id);
-    element ? element.innerHTML = innerHTML : document.head.appendChild(domC("style", { id, type: "text/css", innerHTML }));
+    element ? element.innerHTML = innerHTML : document.head.appendChild(
+      domC("style", { id, type: "text/css", innerHTML })
+    );
   };
   var fnDomReplace = (node, attrObjs) => {
     if (!node) return;
@@ -85,7 +87,10 @@
   var OPTIONS_MAP = {
     replaceZhidaToSearch: [
       { label: "不替换", value: "default" /* 不替换 */ },
-      { label: "去除知乎直达跳转", value: "removeLink" /* 去除知乎直达跳转 */ },
+      {
+        label: "去除知乎直达跳转",
+        value: "removeLink" /* 去除知乎直达跳转 */
+      },
       { label: "知乎", value: "zhihu" /* 知乎 */ },
       { label: "必应", value: "bing" /* 必应 */ },
       { label: "百度", value: "baidu" /* 百度 */ },
@@ -137,7 +142,10 @@
   };
   var SELECT_BASIS_SHOW = [
     { label: "购物链接显示方式", value: "linkShopping" },
-    { label: '替换<span class="ctz-zhida">知乎直达<span>✦</span></span>为搜索', value: "replaceZhidaToSearch" },
+    {
+      label: '替换<span class="ctz-zhida">知乎直达<span>✦</span></span>为搜索',
+      value: "replaceZhidaToSearch"
+    },
     { label: "回答和文章中的视频显示方式", value: "videoInAnswerArticle" },
     { label: "问题页面 - 回答收起/展开状态", value: "answerOpen" },
     { label: "用户主页 - 内容收起/展开状态", value: "homeContentOpen" }
@@ -146,10 +154,21 @@
   var createHTMLRange = (v, min, max, unit = "") => `<div class="ctz-flex-wrap ctz-range-${v}">${`<span style="font-size: 12px;margin-right: 8px;">当前：<span id="${v}">0</span>${unit}</span><span style="margin-right: 2px;color: #757575;font-size: 12px;">${min}${unit}</span><input class="ctz-i" type="range" min="${min}" max="${max}" name="${v}" style="width: 200px" /><span style="margin-left: 2px;color: #757575;font-size: 12px;">${max}${unit}</span>`}</div>`;
   var createHTMLFormBoxSwitch = (con) => con.map(
     (item) => `<div class="ctz-form-box">${item.map(
-      ({ label, value, needFetch, tooltip }) => createHTMLFormItem({ label, value: `<input class="ctz-i ctz-switch" name="${value}" type="checkbox" value="on" />`, needFetch, tooltip })
+      ({ label, value, needFetch, tooltip }) => createHTMLFormItem({
+        label,
+        value: `<input class="ctz-i ctz-switch" name="${value}" type="checkbox" value="on" />`,
+        needFetch,
+        tooltip
+      })
     ).join("")}</div>`
   ).join("");
-  var createHTMLFormItem = ({ label, value, needFetch, tooltip, extraClass }) => `<div class="ctz-form-box-item${needFetch ? " ctz-fetch-intercept" : ""}${extraClass ? ` ${extraClass}` : ""}">${`<div>${label + (needFetch ? '<span class="ctz-need-fetch">（接口拦截已关闭，此功能无法使用）</span>' : "") + (tooltip ? createHTMLTooltip(tooltip) : "")}</div><div>${value}</div>`}</div>`;
+  var createHTMLFormItem = ({
+    label,
+    value,
+    needFetch,
+    tooltip,
+    extraClass
+  }) => `<div class="ctz-form-box-item${needFetch ? " ctz-fetch-intercept" : ""}${extraClass ? ` ${extraClass}` : ""}">${`<div>${label + (needFetch ? '<span class="ctz-need-fetch">（接口拦截已关闭，此功能无法使用）</span>' : "") + (tooltip ? createHTMLTooltip(tooltip) : "")}</div><div>${value}</div>`}</div>`;
   var myPreview = {
     open: function(src, even, isVideo) {
       const nameDom = isVideo ? this.evenPathVideo : this.evenPathImg;
@@ -181,7 +200,11 @@
   };
   var initImagePreview = async () => {
     const { zoomImageType } = await myStorage.getConfig();
-    const images = [domA(".TitleImage:not(.ctz-processed)"), domA(".ArticleItem-image:not(.ctz-processed)"), domA(".ztext figure .content_image:not(.ctz-processed)")];
+    const images = [
+      domA(".TitleImage:not(.ctz-processed)"),
+      domA(".ArticleItem-image:not(.ctz-processed)"),
+      domA(".ztext figure .content_image:not(.ctz-processed)")
+    ];
     for (let i = 0, imageLen = images.length; i < imageLen; i++) {
       const ev = images[i];
       for (let index2 = 0, len = ev.length; index2 < len; index2++) {
@@ -238,7 +261,11 @@
     const headers = new Headers(origin.headers);
     headers.delete("content-length");
     headers.delete("content-encoding");
-    const res = new Response(JSON.stringify(body), { status: origin.status, statusText: origin.statusText, headers });
+    const res = new Response(JSON.stringify(body), {
+      status: origin.status,
+      statusText: origin.statusText,
+      headers
+    });
     Object.defineProperty(res, "url", { value: origin.url });
     return res;
   };
@@ -271,7 +298,8 @@
     },
     fetchFeeds: async function(doFetch, input, url, opt) {
       const config = await myStorage.getConfig();
-      if (!config.answerPagination || !location.pathname.includes("/question/")) return doFetch(input, opt);
+      if (!config.answerPagination || !location.pathname.includes("/question/"))
+        return doFetch(input, opt);
       this.pageSize = +(config.answerPaginationSize || 20) || 20;
       const { order, offset } = parseFeedsUrl(url);
       const key = `${location.pathname}::${order}`;
@@ -285,9 +313,22 @@
         prefetched.catch(() => {
         });
         await this.holdFeeds();
-        return this.fetchUntil(doFetch, input, url, opt, this.neededCount() - this.getItems().length, prefetched);
+        return this.fetchUntil(
+          doFetch,
+          input,
+          url,
+          opt,
+          this.neededCount() - this.getItems().length,
+          prefetched
+        );
       }
-      return this.fetchUntil(doFetch, input, url, opt, this.neededCount() - count);
+      return this.fetchUntil(
+        doFetch,
+        input,
+        url,
+        opt,
+        this.neededCount() - count
+      );
     },
     fetchUntil: async function(doFetch, input, url, opt, need, firstPromise) {
       this.inflight++;
@@ -306,7 +347,9 @@
         let times = 0;
         while (data.length < need && paging && !paging.is_end && paging.next && times < FEEDS_REPEAT_MAX) {
           times++;
-          const nextUrl = this.limitRewritable ? toRelativeUrl(paging.next, { limit: String(Math.min(need - data.length, FEEDS_LIMIT_MAX)) }) : toRelativeUrl(paging.next);
+          const nextUrl = this.limitRewritable ? toRelativeUrl(paging.next, {
+            limit: String(Math.min(need - data.length, FEEDS_LIMIT_MAX))
+          }) : toRelativeUrl(paging.next);
           try {
             const res = await doFetch(buildInput(input, nextUrl), opt);
             const json = res.ok ? await res.json() : null;
@@ -324,7 +367,9 @@
           }
         }
         if (data.length === body.data.length) return first;
-        fnLog(`回答分页：连续请求 feeds ${times + 1} 次，合并得到 ${data.length} 条（需要 ${need} 条）`);
+        fnLog(
+          `回答分页：连续请求 feeds ${times + 1} 次，合并得到 ${data.length} 条（需要 ${need} 条）`
+        );
         return buildMergedResponse(first, { ...body, data, paging });
       } finally {
         this.inflight--;
@@ -332,9 +377,13 @@
     },
     fetchWithLimit: async function(doFetch, input, url, opt, need) {
       const limit = Math.min(Math.max(need, 1), FEEDS_LIMIT_MAX);
-      if (need <= 0 || this.limitRewritable === false || parseFeedsUrl(url).limit === limit) return doFetch(input, opt);
+      if (need <= 0 || this.limitRewritable === false || parseFeedsUrl(url).limit === limit)
+        return doFetch(input, opt);
       try {
-        const res = await doFetch(buildInput(input, toRelativeUrl(url, { limit: String(limit) })), opt);
+        const res = await doFetch(
+          buildInput(input, toRelativeUrl(url, { limit: String(limit) })),
+          opt
+        );
         if (res.ok) {
           this.limitRewritable = true;
           return res;
@@ -403,7 +452,9 @@
     },
     restore: function() {
       this.releaseHeld();
-      domA(`.${CLASS_PAGINATION_HIDDEN}`).forEach((item) => item.classList.remove(CLASS_PAGINATION_HIDDEN));
+      domA(`.${CLASS_PAGINATION_HIDDEN}`).forEach(
+        (item) => item.classList.remove(CLASS_PAGINATION_HIDDEN)
+      );
       const bar = document.getElementById(ID_PAGINATION_BAR);
       bar && bar.remove();
       this.active = false;
@@ -413,7 +464,9 @@
       this.restore();
     },
     getItems: function() {
-      return Array.from(domA(ANSWER_ITEM_SELECTOR)).filter((item) => !item.classList.contains(CLASS_RULE_HIDDEN));
+      return Array.from(domA(ANSWER_ITEM_SELECTOR)).filter(
+        (item) => !item.classList.contains(CLASS_RULE_HIDDEN)
+      );
     },
     totalPagesKnown: function() {
       return Math.max(1, Math.ceil(this.getItems().length / this.pageSize));
@@ -426,7 +479,8 @@
       }
       this.lastCount = count;
       const totalPages = Math.max(1, Math.ceil(count / this.pageSize));
-      if (!this.loading && this.currentPage > totalPages) this.currentPage = totalPages;
+      if (!this.loading && this.currentPage > totalPages)
+        this.currentPage = totalPages;
       const start = (this.currentPage - 1) * this.pageSize;
       items.forEach((item, index2) => {
         const shouldHide = index2 < start || index2 >= start + this.pageSize;
@@ -518,7 +572,10 @@
       if (!bar) return;
       refreshBarState(bar, {
         page: this.currentPage,
-        totalPages: Math.max(1, Math.ceil(this.getItems().length / this.pageSize)),
+        totalPages: Math.max(
+          1,
+          Math.ceil(this.getItems().length / this.pageSize)
+        ),
         count: this.getItems().length,
         loading,
         end: this.isEnd || this.localEnd,
@@ -529,7 +586,11 @@
   var createPaginationBar = () => {
     const bar = domC("div", { id: ID_PAGINATION_BAR });
     const createButton = (innerText, onClick) => {
-      const btn = domC("button", { className: "ctz-pagination-btn", innerText, type: "button" });
+      const btn = domC("button", {
+        className: "ctz-pagination-btn",
+        innerText,
+        type: "button"
+      });
       btn.onclick = (e) => {
         e.preventDefault();
         onClick();
@@ -538,23 +599,46 @@
     };
     const info = domC("span", { className: "ctz-pagination-info" });
     const status = domC("span", { className: "ctz-pagination-status" });
-    const inputJump = domC("input", { className: "ctz-pagination-input", type: "number", min: "1" });
+    const inputJump = domC("input", {
+      className: "ctz-pagination-input",
+      type: "number",
+      min: "1"
+    });
     bar.appendChild(createButton("« 首页", () => myAnswerPagination.go(1)));
-    bar.appendChild(createButton("‹ 上一页", () => myAnswerPagination.go(myAnswerPagination.currentPage - 1)));
+    bar.appendChild(
+      createButton(
+        "‹ 上一页",
+        () => myAnswerPagination.go(myAnswerPagination.currentPage - 1)
+      )
+    );
     bar.appendChild(info);
-    bar.appendChild(createButton("下一页 ›", () => myAnswerPagination.go(myAnswerPagination.currentPage + 1)));
-    bar.appendChild(createButton("末页 »", () => myAnswerPagination.go(myAnswerPagination.totalPagesKnown())));
+    bar.appendChild(
+      createButton(
+        "下一页 ›",
+        () => myAnswerPagination.go(myAnswerPagination.currentPage + 1)
+      )
+    );
+    bar.appendChild(
+      createButton(
+        "末页 »",
+        () => myAnswerPagination.go(myAnswerPagination.totalPagesKnown())
+      )
+    );
     bar.appendChild(inputJump);
-    bar.appendChild(createButton("跳转", () => {
-      const page = +inputJump.value;
-      if (page > 0) myAnswerPagination.go(page);
-    }));
+    bar.appendChild(
+      createButton("跳转", () => {
+        const page = +inputJump.value;
+        if (page > 0) myAnswerPagination.go(page);
+      })
+    );
     bar.appendChild(createButton("重试", () => myAnswerPagination.retry()));
     bar.appendChild(status);
     return bar;
   };
   var refreshBarState = (bar, state) => {
-    const buttons = Array.from(bar.querySelectorAll(".ctz-pagination-btn"));
+    const buttons = Array.from(
+      bar.querySelectorAll(".ctz-pagination-btn")
+    );
     const btnFirst = buttons[0];
     const btnPrev = buttons[1];
     const btnNext = buttons[2];
@@ -569,18 +653,30 @@
     if (btnFirst) btnFirst.disabled = state.loading || state.page <= 1;
     if (btnPrev) btnPrev.disabled = state.loading || state.page <= 1;
     if (btnNext) btnNext.disabled = state.loading || state.end;
-    if (btnLast) btnLast.disabled = state.loading || !state.end || state.page >= state.totalPages;
+    if (btnLast)
+      btnLast.disabled = state.loading || !state.end || state.page >= state.totalPages;
     if (btnJump) btnJump.disabled = state.loading;
-    if (btnRetry) btnRetry.style.display = state.end && !state.loading ? "" : "none";
+    if (btnRetry)
+      btnRetry.style.display = state.end && !state.loading ? "" : "none";
   };
   var SELECTOR_RIGHT_ANCHOR = "#CTZ_DIALOG_RIGHT_ANCHOR";
   var CLASS_RIGHT_ANCHOR_ITEM = "ctz-right-anchor-item";
   var CLASS_RIGHT_ANCHOR_TARGET = "target";
   var initMenu = (domMain) => {
     const { hash } = location;
-    const arrayHash = [...domA("#CTZ_DIALOG_MENU>div", domMain)].map((i) => i.dataset.href || "");
-    const chooseId = arrayHash.find((i) => i === hash || hash.replace(i, "") !== hash);
-    fnChangeMenu(dom(`#CTZ_DIALOG_MENU>div[data-href="${chooseId || arrayHash[0]}"]`, domMain), domMain);
+    const arrayHash = [...domA("#CTZ_DIALOG_MENU>div", domMain)].map(
+      (i) => i.dataset.href || ""
+    );
+    const chooseId = arrayHash.find(
+      (i) => i === hash || hash.replace(i, "") !== hash
+    );
+    fnChangeMenu(
+      dom(
+        `#CTZ_DIALOG_MENU>div[data-href="${chooseId || arrayHash[0]}"]`,
+        domMain
+      ),
+      domMain
+    );
   };
   var onChangeMenu = (event) => {
     const target = event.target;
@@ -595,9 +691,15 @@
     const currentHref = target.dataset.href || "";
     const chooseId = currentHref.replace(/#/, "");
     if (!chooseId) return;
-    domA("#CTZ_DIALOG_MENU>div", domMain).forEach((item) => item.classList.remove("target"));
-    domA("#CTZ_DIALOG_MAIN>div", domMain).forEach((item) => item.style.display = chooseId === item.id ? "block" : "none");
-    domA(".ctz-right-title-content>div", domMain).forEach((item) => item.style.display = currentHref === item.dataset.id ? "block" : "none");
+    domA("#CTZ_DIALOG_MENU>div", domMain).forEach(
+      (item) => item.classList.remove("target")
+    );
+    domA("#CTZ_DIALOG_MAIN>div", domMain).forEach(
+      (item) => item.style.display = chooseId === item.id ? "block" : "none"
+    );
+    domA(".ctz-right-title-content>div", domMain).forEach(
+      (item) => item.style.display = currentHref === item.dataset.id ? "block" : "none"
+    );
     const nodeMain = dom("#CTZ_DIALOG_MAIN", domMain);
     nodeMain && (nodeMain.scrollTop = 0);
     target.classList.add("target");
@@ -620,16 +722,23 @@
   };
   var onChangeRightTitleAnchor = (event) => {
     const target = event.target;
-    const nodeAnchor = target.closest(`.${CLASS_RIGHT_ANCHOR_ITEM}`);
+    const nodeAnchor = target.closest(
+      `.${CLASS_RIGHT_ANCHOR_ITEM}`
+    );
     const anchorId = nodeAnchor?.dataset.anchorId || "";
     if (!anchorId) return;
     event.preventDefault();
     event.stopPropagation();
     const nodeMain = dom("#CTZ_DIALOG_MAIN");
-    const nodeTitle = getCurrentTitleList().find((item) => item.dataset.anchorId === anchorId);
+    const nodeTitle = getCurrentTitleList().find(
+      (item) => item.dataset.anchorId === anchorId
+    );
     if (!nodeMain || !nodeTitle) return;
     setRightTitleAnchorTarget(anchorId);
-    nodeMain.scrollTo({ top: getTitleOffsetTop(nodeTitle, nodeMain), behavior: "smooth" });
+    nodeMain.scrollTo({
+      top: getTitleOffsetTop(nodeTitle, nodeMain),
+      behavior: "smooth"
+    });
   };
   var onScrollRightTitleAnchor = () => updateRightTitleAnchorTarget();
   var updateRightTitleAnchor = (domMain = document.body) => {
@@ -678,7 +787,10 @@
   };
   var setRightTitleAnchorTarget = (anchorId, domMain = document.body) => {
     domA(`.${CLASS_RIGHT_ANCHOR_ITEM}`, domMain).forEach((item) => {
-      item.classList.toggle(CLASS_RIGHT_ANCHOR_TARGET, item.dataset.anchorId === anchorId);
+      item.classList.toggle(
+        CLASS_RIGHT_ANCHOR_TARGET,
+        item.dataset.anchorId === anchorId
+      );
     });
   };
   var getCurrentContentId = (domMain = document.body) => {
@@ -716,7 +828,9 @@
     zhihu: "blockedUsers",
     local: "localBlockedUsers"
   };
-  var mergeTags = (a, b) => [.../* @__PURE__ */ new Set([...a || [], ...b || []])];
+  var mergeTags = (a, b) => [
+    .../* @__PURE__ */ new Set([...a || [], ...b || []])
+  ];
   var mergeBlockedUser = (prev, next) => ({
     ...prev,
     ...next,
@@ -731,12 +845,19 @@
     return [...map.values()];
   };
   var getBlockedUsersByType = (config, listType) => config[BLOCKED_USER_LIST_CONFIG_KEY[listType]] || [];
-  var getAllBlockedUsers = (config) => mergeBlockedUsers([...config.blockedUsers || [], ...config.localBlockedUsers || []]);
+  var getAllBlockedUsers = (config) => mergeBlockedUsers([
+    ...config.blockedUsers || [],
+    ...config.localBlockedUsers || []
+  ]);
   var findBlockedUserWithType = (config, id) => {
     const zhihuUser = (config.blockedUsers || []).find((item) => item.id === id);
-    if (zhihuUser) return { user: zhihuUser, listType: BLOCKED_USER_LIST_TYPE.zhihu };
-    const localUser = (config.localBlockedUsers || []).find((item) => item.id === id);
-    if (localUser) return { user: localUser, listType: BLOCKED_USER_LIST_TYPE.local };
+    if (zhihuUser)
+      return { user: zhihuUser, listType: BLOCKED_USER_LIST_TYPE.zhihu };
+    const localUser = (config.localBlockedUsers || []).find(
+      (item) => item.id === id
+    );
+    if (localUser)
+      return { user: localUser, listType: BLOCKED_USER_LIST_TYPE.local };
   };
   var isZhihuBlockListFullText = (text) => /(黑名单|屏蔽).*(上限|数量|已满|最多)|limit|maximum|too many/i.test(text);
   var isZhihuBlockListFullResponse = async (res) => {
@@ -752,12 +873,27 @@
       { label: "列表和回答 - 「屏蔽用户」按钮", value: "showBlockUser" },
       { label: "用户主页 - 置顶「屏蔽用户」按钮", value: "userHomeTopBlockUser" },
       { label: "评论区 - 「屏蔽用户」按钮", value: "showBlockUserComment" },
-      { label: "屏蔽黑名单用户发布的内容（问题、回答、文章）", value: "removeBlockUserContent" },
+      {
+        label: "屏蔽黑名单用户发布的内容（问题、回答、文章）",
+        value: "removeBlockUserContent"
+      },
       { label: "屏蔽黑名单用户发布的评论", value: "removeBlockUserComment" },
-      { label: "将黑名单用户发布的内容使用 * 代替", value: "replaceBlockUserContentWithStar" },
-      { label: '列表和回答 - 黑名单用户标识<div class="ctz-black-tag">黑名单</div>', value: "showBlockUserTag" },
-      { label: '评论区 - 黑名单用户标识<div class="ctz-black-tag">黑名单</div>', value: "showBlockUserCommentTag" },
-      { label: '黑名单用户标识显示标签分类<div class="ctz-black-tag">黑名单：xx</div>', value: "showBlockUserTagType" }
+      {
+        label: "将黑名单用户发布的内容使用 * 代替",
+        value: "replaceBlockUserContentWithStar"
+      },
+      {
+        label: '列表和回答 - 黑名单用户标识<div class="ctz-black-tag">黑名单</div>',
+        value: "showBlockUserTag"
+      },
+      {
+        label: '评论区 - 黑名单用户标识<div class="ctz-black-tag">黑名单</div>',
+        value: "showBlockUserCommentTag"
+      },
+      {
+        label: '黑名单用户标识显示标签分类<div class="ctz-black-tag">黑名单：xx</div>',
+        value: "showBlockUserTagType"
+      }
     ]
   ];
   var BLACK_LIST_CONFIG_NAMES = [
@@ -785,12 +921,19 @@
     const nextUser = mergeBlockedUser(prevUser, userInfo);
     await myStorage.updateConfig({
       ...config,
-      [listKey]: [nextUser, ...prevList.filter((item) => item.id !== userInfo.id)],
-      [otherListKey]: (config[otherListKey] || []).filter((item) => item.id !== userInfo.id)
+      [listKey]: [
+        nextUser,
+        ...prevList.filter((item) => item.id !== userInfo.id)
+      ],
+      [otherListKey]: (config[otherListKey] || []).filter(
+        (item) => item.id !== userInfo.id
+      )
     });
     await initHTMLBlockedUsers(document.body);
     if (options.openTagChoose !== false && openTagChooseAfterBlockedUser) {
-      const nodeUserItem = dom(`#${listType === BLOCKED_USER_LIST_TYPE.zhihu ? ID_BLOCK_LIST : ID_LOCAL_BLOCK_LIST} .ctz-black-id-${userInfo.id}`);
+      const nodeUserItem = dom(
+        `#${listType === BLOCKED_USER_LIST_TYPE.zhihu ? ID_BLOCK_LIST : ID_LOCAL_BLOCK_LIST} .ctz-black-id-${userInfo.id}`
+      );
       nodeUserItem && chooseBlockedUserTags(nodeUserItem, false);
     }
   };
@@ -819,12 +962,20 @@
         credentials: "include"
       }).then(async (res) => {
         if (res.ok) {
-          await updateItemAfterBlock(userInfo, BLOCKED_USER_LIST_TYPE.zhihu, options);
+          await updateItemAfterBlock(
+            userInfo,
+            BLOCKED_USER_LIST_TYPE.zhihu,
+            options
+          );
           resolve(BLOCKED_USER_LIST_TYPE.zhihu);
           return;
         }
         if (await isZhihuBlockListFullResponse(res)) {
-          await updateItemAfterBlock(userInfo, BLOCKED_USER_LIST_TYPE.local, options);
+          await updateItemAfterBlock(
+            userInfo,
+            BLOCKED_USER_LIST_TYPE.local,
+            options
+          );
           message("知乎黑名单已满，已添加至本地黑名单");
           resolve(BLOCKED_USER_LIST_TYPE.local);
           return;
@@ -1103,9 +1254,12 @@
   var index = 0;
   var topBlockUser = async () => {
     const { userHomeTopBlockUser } = await myStorage.getConfig();
-    const nodeUserHeaderOperate = dom(".ProfileHeader-contentFooter .MemberButtonGroup");
+    const nodeUserHeaderOperate = dom(
+      ".ProfileHeader-contentFooter .MemberButtonGroup"
+    );
     const nodeFooterOperations = dom(".Profile-footerOperations");
-    if (!nodeUserHeaderOperate || !userHomeTopBlockUser || !nodeFooterOperations) return;
+    if (!nodeUserHeaderOperate || !userHomeTopBlockUser || !nodeFooterOperations)
+      return;
     const isMe = nodeUserHeaderOperate.innerText.includes("编辑个人资料");
     if (isMe) return;
     const domProfileHeader = domById("ProfileHeader");
@@ -1236,7 +1390,16 @@
       const NAME_USER_HOME = '#ProfileHeader,[itemprop="people"] .Profile-main';
       const NAME_COLLECTION = ".CollectionsDetailPage";
       const xxxWidth = `${NAME_HOME}{width: ${versionSizeHome}!important;}${NAME_ANSWER}{width: ${versionSizeAnswer}!important;margin: 0 auto; padding: 0;}${NAME_ARTICLE}{width: ${versionSizeArticle}!important;}.zhuanlan .Post-SideActions{right: ${!versionArticleIsPercent ? `calc(50vw - ${+(versionArticle || "1000") / 2 + 150}px)` : `calc(50vw - ${+(versionArticlePercent || "70") / 2}vw + 150px)`}}${NAME_USER_HOME}{width: ${versionSizeUserHome}!important;}${NAME_COLLECTION}{width: ${versionSizeCollection}!important}${NAME_HOME},${NAME_ANSWER},${NAME_ARTICLE},${NAME_USER_HOME},${NAME_COLLECTION},.${CLASS_ZHIHU_COMMENT_DIALOG},.Topstory-body .${CLASS_ZHIHU_COMMENT_DIALOG},.PostIndex-body .${CLASS_ZHIHU_COMMENT_DIALOG}{min-width: ${VERSION_MIN_WIDTH}px!important;}` + fnReturnStr(
-        `.Topstory-body .${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeHome}!important;max-width:100vw;}.PostIndex-body .${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeArticle}!important;max-width:100vw;}` + fnReturnStr(`.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeAnswer}!important;max-width:100vw;}`, location.pathname.includes("question")) + fnReturnStr(`.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeCollection}!important;max-width:100vw;}`, location.pathname.includes("collection")) + fnReturnStr(`.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeUserHome}!important;max-width:100vw;}`, location.pathname.includes("people")),
+        `.Topstory-body .${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeHome}!important;max-width:100vw;}.PostIndex-body .${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeArticle}!important;max-width:100vw;}` + fnReturnStr(
+          `.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeAnswer}!important;max-width:100vw;}`,
+          location.pathname.includes("question")
+        ) + fnReturnStr(
+          `.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeCollection}!important;max-width:100vw;}`,
+          location.pathname.includes("collection")
+        ) + fnReturnStr(
+          `.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeUserHome}!important;max-width:100vw;}`,
+          location.pathname.includes("people")
+        ),
         commitModalSizeSameVersion
       );
       const xxxHiddenListArticleTopImg = zoomImageHeight === "1" /* 开启 */ || zoomImageType === "2" /* 自定义尺寸 */ ? ".ContentItem .css-75aco3{display: none;}" : "";
@@ -1249,7 +1412,10 @@
       const xxxTitleTag = fnReturnStr(
         `.AnswerItem .ContentItem-title::before{content:'「问答」';color:#ec7259;font-size:14px;}.TopstoryQuestionAskItem .ContentItem-title::before{content:'「提问」';font-size:14px;color:#533b77}`,
         listTitleTagQuestion
-      ) + fnReturnStr(`.ArticleItem .ContentItem-title::before{content:'「文章」';font-size:14px;color:#00965e}`, listTitleTagArticle) + fnReturnStr(
+      ) + fnReturnStr(
+        `.ArticleItem .ContentItem-title::before{content:'「文章」';font-size:14px;color:#00965e}`,
+        listTitleTagArticle
+      ) + fnReturnStr(
         `.ZvideoItem .ContentItem-title::before{content:'「视频」';font-size:14px;color:#12c2e9}.ZVideoItem .ContentItem-title::before{content:'「视频」';font-size:14px;color:#12c2e9}`,
         listTitleTagVideo
       ) + fnReturnStr(
@@ -1271,7 +1437,25 @@
       const xxxFontSize = fnReturnStr(
         `.Topstory-body .RichContent-inner,.Topstory-body .ctz-list-item-time,.Topstory-body .CommentContent,.SearchResult-Card .RichContent-inner,.SearchResult-Card .CommentContent,.HotItem-excerpt--multiLine{font-size: ${fontSizeForList}px!important;}`,
         !!fontSizeForList
-      ) + fnReturnStr(`.QuestionPage .RichContent-inner,.QuestionPage .ctz-list-item-time,.QuestionPage .CommentContent{font-size: ${fontSizeForAnswer}px}`, !!fontSizeForAnswer) + fnReturnStr(`.zhuanlan .Post-RichTextContainer,.zhuanlan .ctz-article-create-time,.zhuanlan .CommentContent{font-size: ${fontSizeForArticle}px}`, !!fontSizeForArticle) + fnReturnStr(`.zhuanlan .Post-Main .Post-Title{font-size: ${fontSizeForArticleTitle}px;}`, !!fontSizeForArticleTitle) + fnReturnStr(`.ContentItem-title,.HotItem-title{font-size: ${fontSizeForListTitle}px!important;}`, !!fontSizeForListTitle) + fnReturnStr(`.QuestionHeader-title{font-size: ${fontSizeForAnswerTitle}px!important;}`, !!fontSizeForAnswerTitle) + fnReturnStr(`p {line-height: ${contentLineHeight}px;}`, !!contentLineHeight);
+      ) + fnReturnStr(
+        `.QuestionPage .RichContent-inner,.QuestionPage .ctz-list-item-time,.QuestionPage .CommentContent{font-size: ${fontSizeForAnswer}px}`,
+        !!fontSizeForAnswer
+      ) + fnReturnStr(
+        `.zhuanlan .Post-RichTextContainer,.zhuanlan .ctz-article-create-time,.zhuanlan .CommentContent{font-size: ${fontSizeForArticle}px}`,
+        !!fontSizeForArticle
+      ) + fnReturnStr(
+        `.zhuanlan .Post-Main .Post-Title{font-size: ${fontSizeForArticleTitle}px;}`,
+        !!fontSizeForArticleTitle
+      ) + fnReturnStr(
+        `.ContentItem-title,.HotItem-title{font-size: ${fontSizeForListTitle}px!important;}`,
+        !!fontSizeForListTitle
+      ) + fnReturnStr(
+        `.QuestionHeader-title{font-size: ${fontSizeForAnswerTitle}px!important;}`,
+        !!fontSizeForAnswerTitle
+      ) + fnReturnStr(
+        `p {line-height: ${contentLineHeight}px;}`,
+        !!contentLineHeight
+      );
       return xxxFontSize + xxxHighlight + xxxImage + xxxListMore + xxxShoppingLink + xxxShoppingLink + xxxSusHeader + xxxSusHomeTab + xxxTitleTag + xxxVideo + xxxWidth;
     }
   };
@@ -1285,7 +1469,10 @@
     }
     fnAppendStyle(
       "CTZ_STYLE_CHANGE_AFTER_RESIZE",
-      fnReturnStr(`.ContentItem-actions.Sticky.is-fixed button[data-zop-retract-question="true"]{right: ${suspensionRight}px;}`, suspensionPickUp)
+      fnReturnStr(
+        `.ContentItem-actions.Sticky.is-fixed button[data-zop-retract-question="true"]{right: ${suspensionRight}px;}`,
+        suspensionPickUp
+      )
     );
   };
   var echoData = async () => {
@@ -1387,7 +1574,10 @@
   var ID_BLOCK_LIST = "CTA_BLOCKED_USERS";
   var ID_LOCAL_BLOCK_LIST = "CTA_LOCAL_BLOCKED_USERS";
   var CLASS_BLACK_TAG = "ctz-black-tag";
-  var REPLACE_DISABLED_SWITCH_NAMES = ["removeBlockUserContent", "removeBlockUserComment"];
+  var REPLACE_DISABLED_SWITCH_NAMES = [
+    "removeBlockUserContent",
+    "removeBlockUserComment"
+  ];
   var BLOCKED_USER_LIST_ID = {
     zhihu: ID_BLOCK_LIST,
     local: ID_LOCAL_BLOCK_LIST
@@ -1409,7 +1599,9 @@
   };
   var getBlockedUserListTypeFromItem = (item) => item.dataset.listType === BLOCKED_USER_LIST_TYPE.local ? BLOCKED_USER_LIST_TYPE.local : BLOCKED_USER_LIST_TYPE.zhihu;
   var blackItemContent = ({ id, name, urlToken, tags = [] }, listType = BLOCKED_USER_LIST_TYPE.zhihu) => {
-    return `<a href="https://www.zhihu.com/people/${escapeHTML(urlToken || id)}" target="_blank">${escapeHTML(name)}</a>` + tags.map((tag) => `<span class="ctz-in-blocked-user-tag">${escapeHTML(tag)}</span>`).join("") + `<i class="${CLASS_BLACK_ITEM_MORE}">···</i>`;
+    return `<a href="https://www.zhihu.com/people/${escapeHTML(urlToken || id)}" target="_blank">${escapeHTML(name)}</a>` + tags.map(
+      (tag) => `<span class="ctz-in-blocked-user-tag">${escapeHTML(tag)}</span>`
+    ).join("") + `<i class="${CLASS_BLACK_ITEM_MORE}">···</i>`;
   };
   var tagContext = (i) => escapeHTML(i) + `<span class="${CLASS_EDIT_TAG}">✎</span><i class="${CLASS_REMOVE_BLOCKED_TAG}" style="margin-left:4px;cursor:pointer;font-style: normal;font-size:12px;">✕</i>`;
   var tagInputCallback = async (e) => {
@@ -1433,10 +1625,16 @@
   var initHTMLBlockedUserTags = async (domMain) => {
     const prevConfig = await myStorage.getConfig();
     const nodeBlockedUsersTags = dom(`#${ID_BLOCKED_USERS_TAGS}`, domMain);
-    nodeBlockedUsersTags.innerHTML = (prevConfig.blockedUsersTags || []).map((i) => `<span class="ctz-blocked-users-tag" data-info="${escapeHTML(i)}">${tagContext(i)}</span>`).join("");
+    nodeBlockedUsersTags.innerHTML = (prevConfig.blockedUsersTags || []).map(
+      (i) => `<span class="ctz-blocked-users-tag" data-info="${escapeHTML(i)}">${tagContext(i)}</span>`
+    ).join("");
     nodeBlockedUsersTags.onclick = async (event) => {
       const nConfig = await myStorage.getConfig();
-      const { blockedUsers = [], localBlockedUsers = [], blockedUsersTags = [] } = nConfig;
+      const {
+        blockedUsers = [],
+        localBlockedUsers = [],
+        blockedUsersTags = []
+      } = nConfig;
       const target = event.target;
       if (target.classList.contains(CLASS_REMOVE_BLOCKED_TAG)) {
         const item = target.parentElement;
@@ -1457,7 +1655,11 @@
         myStorage.updateConfigItem("blockedUsersTags", blockedUsersTags);
       }
       if (target.classList.contains(CLASS_EDIT_TAG)) {
-        const { blockedUsers: blockedUsers2 = [], localBlockedUsers: localBlockedUsers2 = [], blockedUsersTags: blockedUsersTags2 = [] } = await myStorage.getConfig();
+        const {
+          blockedUsers: blockedUsers2 = [],
+          localBlockedUsers: localBlockedUsers2 = [],
+          blockedUsersTags: blockedUsersTags2 = []
+        } = await myStorage.getConfig();
         const item = target.parentElement;
         const prevName = item.dataset.info || "";
         openExtra("changeBlockedUserTagName");
@@ -1510,7 +1712,11 @@
     dom("#CTZ_BLOCKED_NUMBER", domMain).innerText = blockedUsers.length ? `知乎黑名单数量：${blockedUsers.length}` : "";
     dom("#CTZ_LOCAL_BLOCKED_NUMBER", domMain).innerText = localBlockedUsers.length ? `本地黑名单数量：${localBlockedUsers.length}` : "";
     renderBlockedUserList(domMain, blockedUsers, BLOCKED_USER_LIST_TYPE.zhihu);
-    renderBlockedUserList(domMain, localBlockedUsers, BLOCKED_USER_LIST_TYPE.local);
+    renderBlockedUserList(
+      domMain,
+      localBlockedUsers,
+      BLOCKED_USER_LIST_TYPE.local
+    );
   };
   var renderBlockedUserList = (domMain, list, listType) => {
     const nodeBlockedUsers = dom(`#${BLOCKED_USER_LIST_ID[listType]}`, domMain);
@@ -1567,7 +1773,9 @@
       innerHTML: `<span class="${CLASS_BLACK_ITEM_ACTION}" data-action="tags">设置标签</span><span class="${CLASS_BLACK_ITEM_ACTION}" data-action="move">${moveText}</span><span class="${CLASS_BLACK_ITEM_ACTION}" data-action="remove">从黑名单移除</span>`
     });
     nodeMenu.onclick = async (event) => {
-      const actionNode = event.target.closest(`.${CLASS_BLACK_ITEM_ACTION}`);
+      const actionNode = event.target.closest(
+        `.${CLASS_BLACK_ITEM_ACTION}`
+      );
       if (!actionNode || !actionNode.dataset.action) return;
       removeBlockedUserMenu();
       await onBlockedUserAction(actionNode.dataset.action, item, listType);
@@ -1575,7 +1783,10 @@
     document.body.appendChild(nodeMenu);
     const rect = button.getBoundingClientRect();
     const menuRect = nodeMenu.getBoundingClientRect();
-    let left = Math.min(Math.max(rect.left, 8), window.innerWidth - menuRect.width - 8);
+    let left = Math.min(
+      Math.max(rect.left, 8),
+      window.innerWidth - menuRect.width - 8
+    );
     let top = rect.bottom + 6;
     if (top + menuRect.height > window.innerHeight - 8) {
       top = rect.top - menuRect.height - 6;
@@ -1599,7 +1810,9 @@
     const config = await myStorage.getConfig();
     await myStorage.updateConfig({
       ...config,
-      localBlockedUsers: (config.localBlockedUsers || []).filter((item) => item.id !== info.id)
+      localBlockedUsers: (config.localBlockedUsers || []).filter(
+        (item) => item.id !== info.id
+      )
     });
     initHTMLBlockedUsers(document.body);
   };
@@ -1610,7 +1823,10 @@
     const localUser = localBlockedUsers.find((item) => item.id === info.id);
     await myStorage.updateConfig({
       ...config,
-      localBlockedUsers: [mergeBlockedUser(localUser, info), ...localBlockedUsers.filter((item) => item.id !== info.id)]
+      localBlockedUsers: [
+        mergeBlockedUser(localUser, info),
+        ...localBlockedUsers.filter((item) => item.id !== info.id)
+      ]
     });
     initHTMLBlockedUsers(document.body);
     message("已移动至本地黑名单");
@@ -1625,7 +1841,9 @@
     const currentTags = info.tags || [];
     dom('[data-type="chooseBlockedUserTags"] .ctz-title').innerText = `选择用户标签：${info.name}`;
     const boxTags = dom(".ctz-choose-blocked-user-tags");
-    boxTags.innerHTML = blockedUsersTags.map((i) => `<span data-type="blockedUserTag" data-name="${escapeHTML(i)}" data-choose="${currentTags.includes(i)}">${escapeHTML(i)}</span>`).join("");
+    boxTags.innerHTML = blockedUsersTags.map(
+      (i) => `<span data-type="blockedUserTag" data-name="${escapeHTML(i)}" data-choose="${currentTags.includes(i)}">${escapeHTML(i)}</span>`
+    ).join("");
     boxTags.onclick = (event) => {
       const target = event.target;
       if (target.dataset.type === "blockedUserTag") {
@@ -1633,7 +1851,9 @@
       }
     };
     dom('[name="choose-blocked-user-tags-finish"]').onclick = async () => {
-      const chooseTags = [...dom(".ctz-choose-blocked-user-tags").children].filter((i) => i.dataset.choose === "true").map((i) => i.dataset.name);
+      const chooseTags = [
+        ...dom(".ctz-choose-blocked-user-tags").children
+      ].filter((i) => i.dataset.choose === "true").map((i) => i.dataset.name);
       info.tags = chooseTags;
       blockedUsers.forEach((i) => {
         if (i.id === info.id) {
@@ -1643,7 +1863,10 @@
       });
       item.innerHTML = blackItemContent(info, listType);
       item.dataset.info = encodeBlockedUserInfo(info);
-      await myStorage.updateConfigItem(BLOCKED_USER_LIST_CONFIG_KEY[listType], blockedUsers);
+      await myStorage.updateConfigItem(
+        BLOCKED_USER_LIST_CONFIG_KEY[listType],
+        blockedUsers
+      );
       closeExtra();
     };
   };
@@ -1656,7 +1879,9 @@
   var CLASS_BTN_REMOVE_BLOCKED = "ctz-block-remove-blocked";
   var createBlockedUserTagHTML = (showBlockTagType, userInfo) => `<span class="${CLASS_BLACK_TAG}">黑名单${showBlockTagType && userInfo && userInfo.tags && userInfo.tags.length ? "：" + userInfo.tags.join("、") : ""}</span>`;
   var answerAddBlockButton = async (contentItem) => {
-    const nodeUser = contentItem.querySelector(".AnswerItem-authorInfo>.AuthorInfo");
+    const nodeUser = contentItem.querySelector(
+      ".AnswerItem-authorInfo>.AuthorInfo"
+    );
     if (!nodeUser || !nodeUser.offsetHeight) return;
     if (nodeUser.querySelector(`.${CLASS_BLOCK_USER_BOX}`)) return;
     const userUrl = nodeUser.querySelector('meta[itemprop="url"]').content;
@@ -1673,7 +1898,13 @@
     let currentBlockedUser = blockedUserInfo?.user;
     const nBlackBox = domC("div", {
       className: CLASS_BLOCK_USER_BOX,
-      innerHTML: changeBlockedUsersBox(!!blockedUserInfo, showBlockUser, showBlockUserTag, showBlockUserTagType, currentBlockedUser)
+      innerHTML: changeBlockedUsersBox(
+        !!blockedUserInfo,
+        showBlockUser,
+        showBlockUserTag,
+        showBlockUserTagType,
+        currentBlockedUser
+      )
     });
     nBlackBox.onclick = async function(ev) {
       const target = ev.target;
@@ -1686,7 +1917,13 @@
         if (!listType) return;
         currentBlockedSource = listType;
         currentBlockedUser = nextUserInfo;
-        me.innerHTML = changeBlockedUsersBox(true, showBlockUser, showBlockUserTag, showBlockUserTagType, currentBlockedUser);
+        me.innerHTML = changeBlockedUsersBox(
+          true,
+          showBlockUser,
+          showBlockUserTag,
+          showBlockUserTagType,
+          currentBlockedUser
+        );
         return;
       }
       if (target.classList.contains(CLASS_BTN_REMOVE_BLOCKED)) {
@@ -1697,7 +1934,12 @@
         }
         currentBlockedSource = void 0;
         currentBlockedUser = void 0;
-        me.innerHTML = changeBlockedUsersBox(false, showBlockUser, showBlockUserTag, showBlockUserTagType);
+        me.innerHTML = changeBlockedUsersBox(
+          false,
+          showBlockUser,
+          showBlockUserTag,
+          showBlockUserTagType
+        );
         return;
       }
     };
@@ -1705,9 +1947,18 @@
   };
   var changeBlockedUsersBox = (isBlocked, showBlock, showBlockTag, showBlockTagType, userInfo) => {
     if (isBlocked) {
-      return fnReturnStr(createBlockedUserTagHTML(showBlockTagType, userInfo), showBlockTag) + fnReturnStr(`<button class="${CLASS_BTN_REMOVE_BLOCKED} ctz-button">解除屏蔽</button>`, showBlock);
+      return fnReturnStr(
+        createBlockedUserTagHTML(showBlockTagType, userInfo),
+        showBlockTag
+      ) + fnReturnStr(
+        `<button class="${CLASS_BTN_REMOVE_BLOCKED} ctz-button">解除屏蔽</button>`,
+        showBlock
+      );
     } else {
-      return fnReturnStr(`<button class="${CLASS_BTN_ADD_BLOCKED} ctz-button">屏蔽用户</button>`, showBlock);
+      return fnReturnStr(
+        `<button class="${CLASS_BTN_ADD_BLOCKED} ctz-button">屏蔽用户</button>`,
+        showBlock
+      );
     }
   };
   var CLASS_CAN_COPY = "ctz-can-copy";
@@ -1759,7 +2010,10 @@
       const links = domA(`${name}:not(.ctz-link-changed)`);
       for (let index2 = 0, linkLen = links.length; index2 < linkLen; index2++) {
         const item = links[index2];
-        const hrefFormat = item.href.replace(/^(https|http):\/\/link\.zhihu\.com\/\?target\=/, "") || "";
+        const hrefFormat = item.href.replace(
+          /^(https|http):\/\/link\.zhihu\.com\/\?target\=/,
+          ""
+        ) || "";
         let href = "";
         try {
           href = decodeURIComponent(hrefFormat);
@@ -1776,9 +2030,14 @@
     if (!copyAnswerLink) return;
     const prevButton = contentItem.querySelector(`.ctz-copy-answer-link`);
     prevButton && prevButton.remove();
-    const nodeUser = contentItem.querySelector(".AnswerItem-authorInfo>.AuthorInfo");
+    const nodeUser = contentItem.querySelector(
+      ".AnswerItem-authorInfo>.AuthorInfo"
+    );
     if (!nodeUser) return;
-    const nDomButton = createButtonFontSize12("获取回答链接", "ctz-copy-answer-link");
+    const nDomButton = createButtonFontSize12(
+      "获取回答链接",
+      "ctz-copy-answer-link"
+    );
     nDomButton.onclick = function() {
       const metaUrl = contentItem.querySelector(':scope>[itemprop="url"]');
       if (!metaUrl) return;
@@ -1796,7 +2055,9 @@
   var createHTMLNotInterestedList = async () => {
     let { notInterestedList = [] } = await myStorage.getConfig();
     const boxList = domById(ID_LIST);
-    boxList.innerHTML = notInterestedList.map((i) => `<div class="ctz-form-box-item"><span>${i}</span><span class="${CLASS_REMOVE}">✕</span></div>`).join("");
+    boxList.innerHTML = notInterestedList.map(
+      (i) => `<div class="ctz-form-box-item"><span>${i}</span><span class="${CLASS_REMOVE}">✕</span></div>`
+    ).join("");
     boxList.onclick = async (event) => {
       const target = event.target;
       if (target.classList.contains(CLASS_REMOVE)) {
@@ -1836,16 +2097,24 @@
     const matched = str.match(/\d+/g);
     return matched ? matched[matched.length - 1] : str;
   };
-  var getVisibleProfileItems = (contentClassName) => Array.from(domA(`.Profile-main .ListShortcut .List-item .${contentClassName}`)).filter((item) => item.offsetParent || item.getClientRects().length);
+  var getVisibleProfileItems = (contentClassName) => Array.from(
+    domA(`.Profile-main .ListShortcut .List-item .${contentClassName}`)
+  ).filter((item) => item.offsetParent || item.getClientRects().length);
   var getProfileItemId = (contentItem, type) => {
     const dataZop = parseJSONAttr(contentItem.getAttribute("data-zop"));
-    const dataZaExtra = parseJSONAttr(contentItem.getAttribute("data-za-extra-module"));
+    const dataZaExtra = parseJSONAttr(
+      contentItem.getAttribute("data-za-extra-module")
+    );
     const attrId = dataZop?.itemId || dataZaExtra?.card?.content?.token;
     if (attrId) return normalizeContentId(attrId);
     const hrefSelector = type === "answer" ? 'a[href*="/answer/"]' : 'a[href*="/p/"]';
-    const link = contentItem.querySelector(hrefSelector);
+    const link = contentItem.querySelector(
+      hrefSelector
+    );
     const href = link ? link.href || link.getAttribute("href") || "" : "";
-    const matched = href.match(type === "answer" ? /\/answer\/(\d+)/ : /\/p\/(\d+)/);
+    const matched = href.match(
+      type === "answer" ? /\/answer\/(\d+)/ : /\/p\/(\d+)/
+    );
     return matched ? matched[1] : "";
   };
   var getExportDataId = (item) => normalizeContentId(item && item.id);
@@ -1869,7 +2138,8 @@
   };
   var orderProfileExportData = (data, visibleItems, type) => {
     const visibleIds = visibleItems.map((item) => getProfileItemId(item, type)).filter(Boolean);
-    if (!visibleIds.length || visibleIds.length !== visibleItems.length) return data.slice(0, visibleItems.length);
+    if (!visibleIds.length || visibleIds.length !== visibleItems.length)
+      return data.slice(0, visibleItems.length);
     const dataMap = /* @__PURE__ */ new Map();
     data.forEach((item) => {
       const id = getExportDataId(item);
@@ -1879,7 +2149,9 @@
     return orderedData.length === visibleIds.length ? orderedData : data.slice(0, visibleItems.length);
   };
   var createProfileExportProgress = (eventBtn) => {
-    let nodeProgress = eventBtn.parentElement?.querySelector(`.${CLASS_PEOPLE_EXPORT_PROGRESS}`);
+    let nodeProgress = eventBtn.parentElement?.querySelector(
+      `.${CLASS_PEOPLE_EXPORT_PROGRESS}`
+    );
     if (!nodeProgress) {
       nodeProgress = domC("span", {
         className: CLASS_PEOPLE_EXPORT_PROGRESS,
@@ -1890,15 +2162,21 @@
     return nodeProgress;
   };
   var updateProfileExportProgress = (nodeProgress, loaded, total) => {
-    const nodeText = nodeProgress.querySelector(".ctz-people-export-progress-text");
-    const nodeBar = nodeProgress.querySelector(".ctz-people-export-progress-bar");
+    const nodeText = nodeProgress.querySelector(
+      ".ctz-people-export-progress-text"
+    );
+    const nodeBar = nodeProgress.querySelector(
+      ".ctz-people-export-progress-bar"
+    );
     const countLoaded = Math.min(loaded, total);
     const percent = total ? Math.floor(countLoaded / total * 100) : 0;
     nodeText.innerText = `已加载 ${countLoaded}/${total}`;
     nodeBar.style.width = `${percent}%`;
   };
   var getProfileUrlToken = (requestUrl) => {
-    const apiMatched = requestUrl.match(/\/api\/v4\/members\/([^/]+)\/(?:answers|articles)/);
+    const apiMatched = requestUrl.match(
+      /\/api\/v4\/members\/([^/]+)\/(?:answers|articles)/
+    );
     if (apiMatched) return apiMatched[1];
     const pathMatched = location.pathname.match(/\/(?:people|org)\/([^/]+)/);
     return pathMatched ? pathMatched[1] : "";
@@ -1914,7 +2192,10 @@
   var createProfileExportUrl = (apiPath, requestUrl, offset, limit) => {
     const token = getProfileUrlToken(requestUrl);
     if (!token) return "";
-    const url = new URL(requestUrl || `/api/v4/members/${token}/${apiPath}`, location.origin);
+    const url = new URL(
+      requestUrl || `/api/v4/members/${token}/${apiPath}`,
+      location.origin
+    );
     url.pathname = `/api/v4/members/${token}/${apiPath}`;
     url.searchParams.set("offset", String(offset));
     url.searchParams.set("limit", String(limit));
@@ -1922,13 +2203,23 @@
   };
   var getExportFetchHeaders = () => {
     const headers = new Headers(store.getFetchHeaders());
-    ["vod-authorization", "content-encoding", "Content-Type", "content-type"].forEach((name) => headers.delete(name));
+    [
+      "vod-authorization",
+      "content-encoding",
+      "Content-Type",
+      "content-type"
+    ].forEach((name) => headers.delete(name));
     return headers;
   };
   var fetchProfileExportData = async (apiPath, requestUrl, targetCount, nodeProgress) => {
     const data = [];
     let offset = 0;
-    let nextUrl = createProfileExportUrl(apiPath, requestUrl, offset, Math.min(Math.max(targetCount, 1), PROFILE_EXPORT_LIMIT));
+    let nextUrl = createProfileExportUrl(
+      apiPath,
+      requestUrl,
+      offset,
+      Math.min(Math.max(targetCount, 1), PROFILE_EXPORT_LIMIT)
+    );
     while (nextUrl && data.length < targetCount) {
       const response = await fetch(nextUrl, {
         method: "GET",
@@ -1941,7 +2232,14 @@
       updateProfileExportProgress(nodeProgress, data.length, targetCount);
       if (!currentData.length || res.paging?.is_end) break;
       offset += currentData.length;
-      nextUrl = normalizeProfileExportUrl(res.paging?.next || createProfileExportUrl(apiPath, requestUrl, offset, PROFILE_EXPORT_LIMIT));
+      nextUrl = normalizeProfileExportUrl(
+        res.paging?.next || createProfileExportUrl(
+          apiPath,
+          requestUrl,
+          offset,
+          PROFILE_EXPORT_LIMIT
+        )
+      );
     }
     return data.slice(0, targetCount);
   };
@@ -1970,12 +2268,24 @@
       return;
     }
     try {
-      const fetchedData = await fetchProfileExportData(apiPath, requestUrl, total, nodeProgress);
-      const exportData = orderProfileExportData(mergeProfileExportData(fetchedData, cacheData), visibleItems, type);
+      const fetchedData = await fetchProfileExportData(
+        apiPath,
+        requestUrl,
+        total,
+        nodeProgress
+      );
+      const exportData = orderProfileExportData(
+        mergeProfileExportData(fetchedData, cacheData),
+        visibleItems,
+        type
+      );
       updateProfileExportProgress(nodeProgress, exportData.length, total);
       if (!exportData.length) throw new Error("empty export data");
       if (exportData.length < total) {
-        message(`仅加载到 ${exportData.length}/${total} 条内容，已导出可加载部分`, 5e3);
+        message(
+          `仅加载到 ${exportData.length}/${total} 条内容，已导出可加载部分`,
+          5e3
+        );
       }
       loadIframePrint(eventBtn, exportData.map(toHTML), buttonText);
     } catch (error) {
@@ -2022,17 +2332,20 @@
     };
     if (nodePDFView.querySelectorAll("img").length) {
       nodePDFView.querySelectorAll("img").forEach((imageItem, index2) => {
-        setTimeout(function() {
-          imageItem.src = imageItem.getAttribute("data-original");
-          imageItem.onload = function() {
-            finish++;
-            imageLoaded();
-          };
-          imageItem.onerror = function() {
-            error++;
-            imageLoaded();
-          };
-        }, Math.floor(index2 / 5) * 100);
+        setTimeout(
+          function() {
+            imageItem.src = imageItem.getAttribute("data-original");
+            imageItem.onload = function() {
+              finish++;
+              imageLoaded();
+            };
+            imageItem.onerror = function() {
+              error++;
+              imageLoaded();
+            };
+          },
+          Math.floor(index2 / 5) * 100
+        );
       });
     } else {
       doPrint();
@@ -2043,11 +2356,16 @@
       const { fetchInterceptStatus } = await myStorage.getConfig();
       if (!fetchInterceptStatus) return;
       const { pathname } = location;
-      const elementBox = domC("div", { className: `${this.className}`, innerHTML: this.element });
+      const elementBox = domC("div", {
+        className: `${this.className}`,
+        innerHTML: this.element
+      });
       const nodeThis = dom(`.${this.className}`);
       nodeThis && nodeThis.remove();
       const elementTypeSpan = this.elementTypeSpan;
-      const nodeCollection = elementBox.querySelector('[name="ctz-export-collection"]');
+      const nodeCollection = elementBox.querySelector(
+        '[name="ctz-export-collection"]'
+      );
       nodeCollection && (nodeCollection.onclick = function() {
         const me = this;
         me.innerText = "加载中...";
@@ -2113,7 +2431,9 @@
     if (prevButton || !topExportContent) return;
     const nodeHeader = contentItem.querySelector(".ArticleItem-authorInfo") || contentItem.querySelector(".Post-Header .Post-Title");
     if (!nodeHeader) return;
-    const nButton = createButtonFontSize12("导出文章", "ctz-article-print", { style: "margin: 12px 0;" });
+    const nButton = createButtonFontSize12("导出文章", "ctz-article-print", {
+      style: "margin: 12px 0;"
+    });
     nButton.onclick = function() {
       const nodeTitle = contentItem.querySelector(".ContentItem-title>span") || contentItem.querySelector(".Post-Header .Post-Title");
       const nodeUser = contentItem.querySelector(".AuthorInfo-name");
@@ -2131,7 +2451,10 @@
     const nodeListHeader = dom(".Profile-main .List-headerText");
     const prevButton = dom(`.ctz-people-answer-print`);
     if (!nodeListHeader || prevButton || !fetchInterceptStatus) return;
-    const nButton = createButtonFontSize12("导出此页回答", "ctz-people-answer-print");
+    const nButton = createButtonFontSize12(
+      "导出此页回答",
+      "ctz-people-answer-print"
+    );
     nButton.onclick = async function() {
       await runPeopleExport({
         eventBtn: this,
@@ -2156,7 +2479,10 @@
     const nodeListHeader = dom(".Profile-main .List-headerText");
     const prevButton = dom(".ctz-people-export-articles-once");
     if (!nodeListHeader || prevButton || !fetchInterceptStatus) return;
-    const nButton = createButtonFontSize12("导出此页文章", "ctz-people-export-articles-once");
+    const nButton = createButtonFontSize12(
+      "导出此页文章",
+      "ctz-people-export-articles-once"
+    );
     nButton.onclick = async function() {
       await runPeopleExport({
         eventBtn: this,
@@ -2179,9 +2505,15 @@
   var updateItemTime = (contentItem) => {
     const nodeBox = contentItem.querySelector(".ContentItem-meta");
     if (!nodeBox || contentItem.querySelector(`.${CLASS_TIME_ITEM}`)) return;
-    const dateCreated = contentItem.querySelector('[itemprop="dateCreated"]');
-    const datePublished = contentItem.querySelector('[itemprop="datePublished"]');
-    const dateModified = contentItem.querySelector('[itemprop="dateModified"]');
+    const dateCreated = contentItem.querySelector(
+      '[itemprop="dateCreated"]'
+    );
+    const datePublished = contentItem.querySelector(
+      '[itemprop="datePublished"]'
+    );
+    const dateModified = contentItem.querySelector(
+      '[itemprop="dateModified"]'
+    );
     let innerHTML = "";
     const create = dateCreated ? dateCreated.content || "" : "";
     const published = datePublished ? datePublished.content || "" : "";
@@ -2262,8 +2594,15 @@
     );
     for (let i = 0, len = domVideos.length; i < len; i++) {
       const domVideoBox = domVideos[i];
-      const nDomDownload = domC("i", { className: "ctz-video-download", innerHTML: "⤓" });
-      const nDomLoading = domC("i", { className: "ctz-loading", innerHTML: "↻", style: "color: #fff;position: absolute;top: 20px;left: 20px;" });
+      const nDomDownload = domC("i", {
+        className: "ctz-video-download",
+        innerHTML: "⤓"
+      });
+      const nDomLoading = domC("i", {
+        className: "ctz-loading",
+        innerHTML: "↻",
+        style: "color: #fff;position: absolute;top: 20px;left: 20px;"
+      });
       nDomDownload.onclick = function() {
         const me = this;
         const srcVideo = domVideoBox.querySelector("video").src;
@@ -2305,7 +2644,10 @@
   };
   var changeVideoStyle = async () => {
     const { videoInAnswerArticle } = await myStorage.getConfig();
-    fnAppendStyle("CTZ_STYLE_VIDEO", STYLE_VIDEO[videoInAnswerArticle || "0" /* 默认 */]);
+    fnAppendStyle(
+      "CTZ_STYLE_VIDEO",
+      STYLE_VIDEO[videoInAnswerArticle || "0" /* 默认 */]
+    );
   };
   var STYLE_VIDEO = {
     ["0" /* 默认 */]: "",
@@ -2323,7 +2665,9 @@
   };
   var updateTopVote = async (contentItem) => {
     const nodeItemMeta = contentItem.querySelector(".ContentItem-meta");
-    const nodeVote = contentItem.querySelector('[itemprop="upvoteCount"]');
+    const nodeVote = contentItem.querySelector(
+      '[itemprop="upvoteCount"]'
+    );
     const { topVote } = await myStorage.getConfig();
     if (!nodeVote || !topVote || !nodeItemMeta) return;
     const vote = nodeVote.content;
@@ -2364,7 +2708,9 @@
       (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
-        const domItem = target.closest(`a.RichContent-EntityWord.${CLASS_ZHIDA_REPLACED}`);
+        const domItem = target.closest(
+          `a.RichContent-EntityWord.${CLASS_ZHIDA_REPLACED}`
+        );
         if (!domItem) return;
         event.stopPropagation();
         event.stopImmediatePropagation();
@@ -2496,7 +2842,13 @@
     if (!contentItem || !pageType) return;
     const config = await getContentConfig();
     if (!config) return;
-    const { topExportContent, fetchInterceptStatus, listItemCreatedAndModifiedTime, answerItemCreatedAndModifiedTime, userHomeContentTimeTop } = config;
+    const {
+      topExportContent,
+      fetchInterceptStatus,
+      listItemCreatedAndModifiedTime,
+      answerItemCreatedAndModifiedTime,
+      userHomeContentTimeTop
+    } = config;
     const doFun = () => {
       const doByPageType = {
         LIST: () => {
@@ -2554,8 +2906,13 @@
       }
       this.initTimestamp = currentTime;
       const questionAnswerContent = dom(".QuestionAnswer-content");
-      questionAnswerContent && doContentItem("QUESTION", questionAnswerContent.querySelector(".ContentItem"));
-      processingData(domA(`.AnswersNavWrapper .List-item:not(.${CLASS_LISTENED})`));
+      questionAnswerContent && doContentItem(
+        "QUESTION",
+        questionAnswerContent.querySelector(".ContentItem")
+      );
+      processingData(
+        domA(`.AnswersNavWrapper .List-item:not(.${CLASS_LISTENED})`)
+      );
       processingData(domA(".ListShortcut .Card.AnswerCard"));
       processingData(domA(".ListShortcut .Card.MoreAnswers .List-item"));
     },
@@ -2584,9 +2941,12 @@
   var CLASS_BLOCKED_CONTENT_REPLACEMENT = "ctz-blocked-content-replacement";
   var BLOCKED_CONTENT_REPLACEMENT_TEXT = `<span class="ctz-blocked-content-replacement-text">***</span>`;
   var replaceBlockedAnswerContent = (nodeItem, blockedUser, showBlockUserTagType) => {
-    const nodeRichContent = nodeItem.querySelector(".RichContent");
+    const nodeRichContent = nodeItem.querySelector(
+      ".RichContent"
+    );
     const nodeContent = nodeRichContent && nodeRichContent.querySelector(".RichContent-inner") || nodeRichContent;
-    if (!nodeContent || nodeContent.classList.contains(CLASS_BLOCKED_CONTENT_REPLACEMENT)) return;
+    if (!nodeContent || nodeContent.classList.contains(CLASS_BLOCKED_CONTENT_REPLACEMENT))
+      return;
     nodeContent.innerHTML = BLOCKED_CONTENT_REPLACEMENT_TEXT + createBlockedUserTagHTML(showBlockUserTagType, blockedUser);
     nodeContent.classList.add(CLASS_BLOCKED_CONTENT_REPLACEMENT);
     nodeRichContent && nodeRichContent.classList.remove("is-collapsed");
@@ -2595,7 +2955,9 @@
   };
   var processingData = async (nodes) => {
     const removeAnswers = store.getRemoveAnswers();
-    const removeAnswerMap = new Map(removeAnswers.map((item) => [String(item.id), item.message]));
+    const removeAnswerMap = new Map(
+      removeAnswers.map((item) => [String(item.id), item.message])
+    );
     const config = await myStorage.getConfig();
     const {
       removeFromYanxuan,
@@ -2612,7 +2974,9 @@
       highPerformanceAnswer,
       answerPagination
     } = config;
-    const blockedUserMap = new Map(getAllBlockedUsers(config).map((item) => [item.id, item]));
+    const blockedUserMap = new Map(
+      getAllBlockedUsers(config).map((item) => [item.id, item])
+    );
     const blockWordPatterns = createWordPatterns(blockWordsAnswer);
     const codePrefix = Date.now();
     for (let i = 0, len = nodes.length; i < len; i++) {
@@ -2627,10 +2991,14 @@
       let dataCardContent = {};
       try {
         dataZop = JSON.parse(nodeItemContent.getAttribute("data-zop") || "{}");
-        dataCardContent = JSON.parse(nodeItemContent.getAttribute("data-za-extra-module") || "{}").card.content;
+        dataCardContent = JSON.parse(
+          nodeItemContent.getAttribute("data-za-extra-module") || "{}"
+        ).card.content;
       } catch {
       }
-      const blockedUser = blockedUserMap.get(String(dataCardContent.author_member_hash_id || ""));
+      const blockedUser = blockedUserMap.get(
+        String(dataCardContent.author_member_hash_id || "")
+      );
       const blockedUserToReplace = replaceBlockUserContentWithStar ? blockedUser : void 0;
       !blockedUserToReplace && (dataCardContent["upvote_num"] || 0) < lessVoteNumberDetail && removeLessVoteDetail && (message2 = `过滤低赞回答: ${dataCardContent["upvote_num"]}赞`);
       if (!message2 && !blockedUserToReplace && removeFromYanxuan) {
@@ -2639,8 +3007,12 @@
         findMessage && (message2 = findMessage);
       }
       if (!message2 && !blockedUserToReplace) {
-        const nodeTag1 = nodeItem.querySelector(".KfeCollection-AnswerTopCard-Container");
-        const nodeTag2 = nodeItem.querySelector(".LabelContainer-wrapper");
+        const nodeTag1 = nodeItem.querySelector(
+          ".KfeCollection-AnswerTopCard-Container"
+        );
+        const nodeTag2 = nodeItem.querySelector(
+          ".LabelContainer-wrapper"
+        );
         const tagNames = (nodeTag1 ? nodeTag1.innerText : "") + (nodeTag2 ? nodeTag2.innerText : "");
         if (removeUnrealAnswer) {
           tagNames.includes("虚构创作") && (message2 = "已删除一条虚构创作的回答");
@@ -2653,7 +3025,9 @@
         message2 = `已删除黑名单用户${blockedUser.name}的回答`;
       }
       if (!message2 && !blockedUserToReplace && removeAnonymousAnswer) {
-        const userNode = nodeItem.querySelector('[itemprop="name"]');
+        const userNode = nodeItem.querySelector(
+          '[itemprop="name"]'
+        );
         const userName = userNode ? userNode.content : "";
         userName === "匿名用户" && (message2 = `已屏蔽一条「匿名用户」回答`);
       }
@@ -2669,12 +3043,20 @@
         fnHidden(nodeItem, message2);
       } else {
         if (blockedUserToReplace) {
-          replaceBlockedAnswerContent(nodeItem, blockedUserToReplace, showBlockUserTagType);
+          replaceBlockedAnswerContent(
+            nodeItem,
+            blockedUserToReplace,
+            showBlockUserTagType
+          );
         }
         doContentItem("QUESTION", nodeItemContent);
         if (!blockedUserToReplace && answerOpen !== "default" /* 默认 */) {
-          const buttonUnfold = nodeItem.querySelector(".ContentItem-expandButton");
-          const buttonFold = nodeItem.querySelector(".RichContent-collapsedText");
+          const buttonUnfold = nodeItem.querySelector(
+            ".ContentItem-expandButton"
+          );
+          const buttonFold = nodeItem.querySelector(
+            ".RichContent-collapsedText"
+          );
           if (answerOpen === "on" /* 自动展开所有回答 */ && !nodeItem.classList.contains(OB_CLASS_FOLD.on)) {
             buttonUnfold && buttonUnfold.click();
             nodeItem.classList.add(OB_CLASS_FOLD.on);
@@ -2730,7 +3112,8 @@
   var BLOCKED_CONTENT_REPLACEMENT_TEXT2 = `<span class="ctz-blocked-content-replacement-text">***</span>`;
   var replaceBlockedListContent = (nodeItem, blockedUser, showBlockUserTagType) => {
     const nodeContent = nodeItem.querySelector(".RichContent-inner") || nodeItem.querySelector(".RichContent") || nodeItem.querySelector(".HotItem-excerpt");
-    if (!nodeContent || nodeContent.classList.contains(CLASS_BLOCKED_CONTENT_REPLACEMENT2)) return;
+    if (!nodeContent || nodeContent.classList.contains(CLASS_BLOCKED_CONTENT_REPLACEMENT2))
+      return;
     nodeContent.innerHTML = BLOCKED_CONTENT_REPLACEMENT_TEXT2 + createBlockedUserTagHTML(showBlockUserTagType, blockedUser);
     nodeContent.classList.add(CLASS_BLOCKED_CONTENT_REPLACEMENT2);
   };
@@ -2764,14 +3147,22 @@
       showBlockUserTagType,
       notInterestedList = []
     } = pfConfig;
-    const removeRecommendMap = new Map(removeRecommends.map((item) => [String(item.id), item.message]));
-    const blockedUserMap = new Map(getAllBlockedUsers(pfConfig).map((item) => [item.id, item]));
+    const removeRecommendMap = new Map(
+      removeRecommends.map((item) => [String(item.id), item.message])
+    );
+    const blockedUserMap = new Map(
+      getAllBlockedUsers(pfConfig).map((item) => [item.id, item])
+    );
     const notInterestedSet = new Set(notInterestedList);
     const filterKeywordPatterns = createWordPatterns2(filterKeywords);
     const answerWordPatterns = createWordPatterns2(blockWordsAnswer);
     const pfHistory = await myStorage.getHistory();
     const historyList = pfHistory.list;
-    const highlight = await doHighlightOriginal(backgroundHighlightOriginal, themeDark, themeLight);
+    const highlight = await doHighlightOriginal(
+      backgroundHighlightOriginal,
+      themeDark,
+      themeLight
+    );
     const codePrefix = Date.now();
     for (let i = 0, len = nodes.length; i < len; i++) {
       const nodeItem = nodes[i];
@@ -2788,17 +3179,23 @@
       const isTip = nodeContentItem.classList.contains("PinItem");
       try {
         dataZop = JSON.parse(nodeContentItem.getAttribute("data-zop") || "{}");
-        cardContent = JSON.parse(nodeContentItem.getAttribute("data-za-extra-module") || "{}").card.content;
+        cardContent = JSON.parse(
+          nodeContentItem.getAttribute("data-za-extra-module") || "{}"
+        ).card.content;
       } catch {
       }
       const { title = "", itemId } = dataZop || {};
-      const blockedUser = blockedUserMap.get(String(cardContent.author_member_hash_id || ""));
+      const blockedUser = blockedUserMap.get(
+        String(cardContent.author_member_hash_id || "")
+      );
       const blockedUserToReplace = replaceBlockUserContentWithStar ? blockedUser : void 0;
       const domFeedSource = nodeItem.querySelector(".FeedSource");
       if (!blockedUserToReplace && domFeedSource) {
         if (removeMyOperateAtFollow && nodeItem.classList.contains("TopstoryItem-isFollow")) {
           try {
-            const findUserId = nodeItem.querySelector(".UserLink .UserLink-link").href.match(/[^\/]+$/)[0];
+            const findUserId = nodeItem.querySelector(
+              ".UserLink .UserLink-link"
+            ).href.match(/[^\/]+$/)[0];
             const myUserId = userInfo.url.match(/[^\/]+$/)[0];
             findUserId === myUserId && (message2 = "关注列表屏蔽自己的操作");
           } catch {
@@ -2830,11 +3227,23 @@
       if (!message2 && !blockedUserToReplace && removeItemQuestionAsk && nodeItem.querySelector(".TopstoryQuestionAskItem")) {
         message2 = "屏蔽邀请回答";
       }
-      !message2 && !blockedUserToReplace && (message2 = replaceBlockWord(title, nodeContentItem, filterKeywordPatterns, title, "标题"));
+      !message2 && !blockedUserToReplace && (message2 = replaceBlockWord(
+        title,
+        nodeContentItem,
+        filterKeywordPatterns,
+        title,
+        "标题"
+      ));
       if (!message2 && !blockedUserToReplace) {
         const domRichContent = nodeItem.querySelector(".RichContent");
         const innerText = domRichContent ? domRichContent.innerText : "";
-        message2 = replaceBlockWord(innerText, nodeContentItem, answerWordPatterns, title, "内容");
+        message2 = replaceBlockWord(
+          innerText,
+          nodeContentItem,
+          answerWordPatterns,
+          title,
+          "内容"
+        );
       }
       if (message2) {
         fnHidden(nodeItem, message2);
@@ -2842,14 +3251,22 @@
         doFetchNotInterested({ id: `${itemId2 || ""}`, type: `${type}` });
       } else {
         if (blockedUserToReplace) {
-          replaceBlockedListContent(nodeItem, blockedUserToReplace, showBlockUserTagType);
+          replaceBlockedListContent(
+            nodeItem,
+            blockedUserToReplace,
+            showBlockUserTagType
+          );
         }
         if (domFeedSource) {
           const textFeed = domFeedSource.textContent || "";
-          const domUserLink = nodeItem.querySelector(".FeedSource-firstline .UserLink-link");
+          const domUserLink = nodeItem.querySelector(
+            ".FeedSource-firstline .UserLink-link"
+          );
           const userName = domUserLink ? domUserLink.innerText : "";
           if (textFeed.includes("发布了想法") || dataZop && dataZop.authorName === userName) {
-            const nodeActions = nodeItem.querySelector(".ContentItem-actions");
+            const nodeActions = nodeItem.querySelector(
+              ".ContentItem-actions"
+            );
             nodeItem.style.cssText = highlightOriginal ? `${highlight}border: 1px solid #aaa;` : "";
             nodeActions && (nodeActions.style.cssText = highlightOriginal ? highlight : "");
           }
@@ -2857,17 +3274,27 @@
         const nodeItemTitle = nodeItem.querySelector(".ContentItem-title");
         if (nodeItemTitle) {
           if (listOutPutNotInterested && fetchInterceptStatus && !nodeItem.querySelector(`.${CLASS_NOT_INTERESTED}`)) {
-            nodeItemTitle.appendChild(createButtonFontSize12("不感兴趣", CLASS_NOT_INTERESTED, { _params: { id: dataZop.itemId, type: dataZop.type, title } }));
+            nodeItemTitle.appendChild(
+              createButtonFontSize12("不感兴趣", CLASS_NOT_INTERESTED, {
+                _params: { id: dataZop.itemId, type: dataZop.type, title }
+              })
+            );
           }
           if (listOutputToQuestion && !isVideo && !isArticle && !isTip && !nodeItem.querySelector(`.${CLASS_TO_QUESTION}`)) {
             const domUrl = nodeContentItem.querySelector('[itemprop="url"]');
             const pathAnswer = domUrl ? domUrl.getAttribute("content") || "" : "";
-            nodeItemTitle.appendChild(createButtonFontSize12("直达问题", CLASS_TO_QUESTION, { _params: { path: pathAnswer.replace(/\/answer[\W\w]+/, "") } }));
+            nodeItemTitle.appendChild(
+              createButtonFontSize12("直达问题", CLASS_TO_QUESTION, {
+                _params: { path: pathAnswer.replace(/\/answer[\W\w]+/, "") }
+              })
+            );
           }
         }
       }
       if (domP(nodeItem, "class", "Topstory-recommend") && nodeItem.querySelector(".ContentItem-title a")) {
-        const nodeA = nodeItem.querySelector(".ContentItem-title a");
+        const nodeA = nodeItem.querySelector(
+          ".ContentItem-title a"
+        );
         if (nodeA) {
           const typeObj = isVideo ? RECOMMEND_TYPE.zvideo : isArticle ? RECOMMEND_TYPE.article : isTip ? RECOMMEND_TYPE.pin : RECOMMEND_TYPE.answer;
           const historyItem = `<a href="${nodeA.href}" target="_blank"><b style="${typeObj.style}">「${typeObj.name}」</b>${nodeA.innerText}</a>`;
@@ -2999,9 +3426,12 @@
   var CLASS_BLOCKED_CONTENT_REPLACEMENT3 = "ctz-blocked-content-replacement";
   var BLOCKED_CONTENT_REPLACEMENT_TEXT3 = `<span class="ctz-blocked-content-replacement-text">***</span>`;
   var replaceBlockedUserHomeContent = (contentItem, blockedUser, showBlockUserTagType) => {
-    const nodeRichContent = contentItem.querySelector(".RichContent");
+    const nodeRichContent = contentItem.querySelector(
+      ".RichContent"
+    );
     const nodeContent = nodeRichContent && nodeRichContent.querySelector(".RichContent-inner") || nodeRichContent;
-    if (!nodeContent || nodeContent.classList.contains(CLASS_BLOCKED_CONTENT_REPLACEMENT3)) return;
+    if (!nodeContent || nodeContent.classList.contains(CLASS_BLOCKED_CONTENT_REPLACEMENT3))
+      return;
     nodeContent.innerHTML = BLOCKED_CONTENT_REPLACEMENT_TEXT3 + createBlockedUserTagHTML(showBlockUserTagType, blockedUser);
     nodeContent.classList.add(CLASS_BLOCKED_CONTENT_REPLACEMENT3);
     nodeRichContent && nodeRichContent.classList.remove("is-collapsed");
@@ -3010,26 +3440,43 @@
   };
   var handleBlockedUserHomeContent = async (contentItem) => {
     const config = await myStorage.getConfig();
-    const { removeBlockUserContent, replaceBlockUserContentWithStar, showBlockUserTagType } = config;
+    const {
+      removeBlockUserContent,
+      replaceBlockUserContentWithStar,
+      showBlockUserTagType
+    } = config;
     if (!removeBlockUserContent && !replaceBlockUserContentWithStar) return false;
     let dataZop = {};
     let cardContent = {};
     try {
       dataZop = JSON.parse(contentItem.getAttribute("data-zop") || "{}");
-      cardContent = JSON.parse(contentItem.getAttribute("data-za-extra-module") || "{}").card.content;
+      cardContent = JSON.parse(
+        contentItem.getAttribute("data-za-extra-module") || "{}"
+      ).card.content;
     } catch {
     }
-    const blockedUserMap = new Map(getAllBlockedUsers(config).map((item) => [item.id, item]));
-    const blockedUser = blockedUserMap.get(String(cardContent.author_member_hash_id || ""));
+    const blockedUserMap = new Map(
+      getAllBlockedUsers(config).map((item) => [item.id, item])
+    );
+    const blockedUser = blockedUserMap.get(
+      String(cardContent.author_member_hash_id || "")
+    );
     if (!blockedUser) return false;
     if (replaceBlockUserContentWithStar) {
-      replaceBlockedUserHomeContent(contentItem, blockedUser, showBlockUserTagType);
+      replaceBlockedUserHomeContent(
+        contentItem,
+        blockedUser,
+        showBlockUserTagType
+      );
       return false;
     }
     if (removeBlockUserContent) {
       const nodeItem = domP(contentItem, "class", "List-item") || contentItem;
       if (nodeItem.classList.contains(CTZ_HIDDEN_ITEM_CLASS)) return true;
-      fnHidden(nodeItem, `已删除用户主页中黑名单用户${blockedUser.name}发布的内容：${dataZop.title || ""}`);
+      fnHidden(
+        nodeItem,
+        `已删除用户主页中黑名单用户${blockedUser.name}发布的内容：${dataZop.title || ""}`
+      );
       return true;
     }
     return false;
@@ -3050,7 +3497,9 @@
       }
       this.timestamp = nTimestamp;
       const { homeContentOpen } = await myStorage.getConfig();
-      const nodes = domA(`.Profile-main .ListShortcut .List-item .ContentItem:not(.${CLASS_LISTENED})`);
+      const nodes = domA(
+        `.Profile-main .ListShortcut .List-item .ContentItem:not(.${CLASS_LISTENED})`
+      );
       for (let i = 0, len = nodes.length; i < len; i++) {
         const contentItem = nodes[i];
         contentItem.classList.add(CLASS_LISTENED);
@@ -3060,7 +3509,9 @@
         const isPin = contentItem.classList.contains("PinItem");
         if (!isAnswer && !isVideo && !isArticle && !isPin) continue;
         if (homeContentOpen === "1" /* 自动展开内容 */) {
-          const openBTN = contentItem.querySelector("button.ContentItem-more");
+          const openBTN = contentItem.querySelector(
+            "button.ContentItem-more"
+          );
           openBTN && openBTN.click();
         }
         if (await handleBlockedUserHomeContent(contentItem)) continue;
@@ -3072,7 +3523,9 @@
         clearTimeout(this.retryTimer);
         this.retryTimer = void 0;
       }
-      domA(`.Profile-main .ListShortcut .List-item .ContentItem.${CLASS_LISTENED}`).forEach((item) => {
+      domA(
+        `.Profile-main .ListShortcut .List-item .ContentItem.${CLASS_LISTENED}`
+      ).forEach((item) => {
         item.classList.remove(CLASS_LISTENED);
       });
     },
@@ -3083,15 +3536,22 @@
   };
   var createHTMLMySelect = (domMain) => {
     dom("#CTZ_BASIC_SHOW_SELECT", domMain).innerHTML = SELECT_BASIS_SHOW.map(
-      ({ label, value }) => createHTMLFormItem({ label, value: `<div class="ctz-select" name="${value}"></div>` })
+      ({ label, value }) => createHTMLFormItem({
+        label,
+        value: `<div class="ctz-select" name="${value}"></div>`
+      })
     ).join("");
     domA(".ctz-select", domMain).forEach((item) => {
       const name = item.getAttribute("name") || "";
       if (OPTIONS_MAP[name]) {
-        item.innerHTML = `<div class="ctz-select-input">${`<span class="ctz-select-value"></span><span class="ctz-select-icon">▾</span>`}</div><div class="ctz-option-box" data-name="mySelect" style="display: none">` + OPTIONS_MAP[name].map(({ value, label }) => `<div data-value="${value}" class="ctz-option-item">${label}</div>`).join("") + `</div>`;
+        item.innerHTML = `<div class="ctz-select-input">${`<span class="ctz-select-value"></span><span class="ctz-select-icon">▾</span>`}</div><div class="ctz-option-box" data-name="mySelect" style="display: none">` + OPTIONS_MAP[name].map(
+          ({ value, label }) => `<div data-value="${value}" class="ctz-option-item">${label}</div>`
+        ).join("") + `</div>`;
         const itemInput = item.querySelector(".ctz-select-input");
         const itemValue = item.querySelector(".ctz-select-value");
-        const itemOptionBox = item.querySelector(".ctz-option-box");
+        const itemOptionBox = item.querySelector(
+          ".ctz-option-box"
+        );
         const open = () => {
           if (item.dataset.open === "true") {
             itemOptionBox.style.display = "none";
@@ -3168,7 +3628,9 @@
       domValue.dataset.value = currentOption.value;
       domValue.textContent = currentOption.label;
       const itemOptionBox = item.querySelector(".ctz-option-box");
-      const itemChoose = itemOptionBox.querySelector(`.ctz-option-item[data-value="${currentOption.value}"]`);
+      const itemChoose = itemOptionBox.querySelector(
+        `.ctz-option-item[data-value="${currentOption.value}"]`
+      );
       optionChoose(itemOptionBox, itemChoose);
     });
   };
@@ -3310,7 +3772,9 @@
           this.removeRecommendMap.delete(key);
         }
       }
-      this.removeRecommends = Array.from(this.removeRecommendMap.entries()).map(([id, message2]) => ({ id, message: message2 }));
+      this.removeRecommends = Array.from(this.removeRecommendMap.entries()).map(
+        ([id, message2]) => ({ id, message: message2 })
+      );
     }
     syncRemoveAnswers() {
       const overflow = this.removeAnswerMap.size - _Store.MAX_REMOVE_CACHE;
@@ -3322,7 +3786,9 @@
           this.removeAnswerMap.delete(key);
         }
       }
-      this.removeAnswers = Array.from(this.removeAnswerMap.entries()).map(([id, message2]) => ({ id, message: message2 }));
+      this.removeAnswers = Array.from(this.removeAnswerMap.entries()).map(
+        ([id, message2]) => ({ id, message: message2 })
+      );
     }
   };
   var store = new Store();
@@ -3717,7 +4183,8 @@
     },
     get: async function(name, force = false) {
       const configLocal = localStorage.getItem(name) || "";
-      if (!force && memoryRawCache[name] !== void 0 && memoryRawCache[name] === configLocal) return memoryRawCache[name];
+      if (!force && memoryRawCache[name] !== void 0 && memoryRawCache[name] === configLocal)
+        return memoryRawCache[name];
       const gmValue = await GM.getValue(name);
       const config = typeof gmValue === "string" ? gmValue : gmValue ? JSON.stringify(gmValue) : "";
       const cParse = parseStorageData(config);
@@ -3750,9 +4217,13 @@
     },
     getHistory: async function(force = false) {
       const nHistory = await myStorage.get("pfHistory", force);
-      if (!force && historyCache && nHistory === historyCacheRaw) return historyCache;
+      if (!force && historyCache && nHistory === historyCacheRaw)
+        return historyCache;
       historyCacheRaw = nHistory || "";
-      historyCache = parseStorageData(historyCacheRaw) || { list: [], view: [] };
+      historyCache = parseStorageData(historyCacheRaw) || {
+        list: [],
+        view: []
+      };
       return historyCache;
     },
     updateConfigItem: async function(key, value) {
@@ -3832,27 +4303,112 @@
   var THEMES = [
     { label: "浅色", value: 0 /* 浅色 */, background: "#fff", color: "#69696e" },
     { label: "深色", value: 1 /* 深色 */, background: "#000", color: "#fff" },
-    { label: "自动", value: 2 /* 自动 */, background: "linear-gradient(to right, #fff, #000)", color: "#000" }
+    {
+      label: "自动",
+      value: 2 /* 自动 */,
+      background: "linear-gradient(to right, #fff, #000)",
+      color: "#000"
+    }
   ];
   var THEME_CONFIG_LIGHT = {
-    [0 /* 默认 */]: { name: "默认", background: "#ffffff", background2: "", primary: "rgb(0, 122, 255)" },
-    [2 /* 黄 */]: { name: "黄", background: "#faf9de", background2: "#fdfdf2", primary: "rgb(160, 90, 0)" },
-    [3 /* 绿 */]: { name: "绿", background: "#cce8cf", background2: "#e5f1e7", primary: "rgb(0, 125, 27)" },
-    [4 /* 灰 */]: { name: "灰", background: "#eaeaef", background2: "#f3f3f5", primary: "rgb(142, 142, 147)" },
-    [5 /* 紫 */]: { name: "紫", background: "#e9ebfe", background2: "#f2f3fb", primary: "rgb(175, 82, 222)" },
-    [6 /* 橙 */]: { name: "橙", background: "#FFD39B", background2: "#ffe4c4", primary: "rgb(201, 52, 0)" },
-    [7 /* 浅橙 */]: { name: "浅橙", background: "#ffe4c4", background2: "#fff4e7", primary: "rgb(255, 159, 10)" },
-    [1 /* 红 */]: { name: "红", background: "#ffd6d4", background2: "#f8ebeb", primary: "rgb(255, 59, 48)" }
+    [0 /* 默认 */]: {
+      name: "默认",
+      background: "#ffffff",
+      background2: "",
+      primary: "rgb(0, 122, 255)"
+    },
+    [2 /* 黄 */]: {
+      name: "黄",
+      background: "#faf9de",
+      background2: "#fdfdf2",
+      primary: "rgb(160, 90, 0)"
+    },
+    [3 /* 绿 */]: {
+      name: "绿",
+      background: "#cce8cf",
+      background2: "#e5f1e7",
+      primary: "rgb(0, 125, 27)"
+    },
+    [4 /* 灰 */]: {
+      name: "灰",
+      background: "#eaeaef",
+      background2: "#f3f3f5",
+      primary: "rgb(142, 142, 147)"
+    },
+    [5 /* 紫 */]: {
+      name: "紫",
+      background: "#e9ebfe",
+      background2: "#f2f3fb",
+      primary: "rgb(175, 82, 222)"
+    },
+    [6 /* 橙 */]: {
+      name: "橙",
+      background: "#FFD39B",
+      background2: "#ffe4c4",
+      primary: "rgb(201, 52, 0)"
+    },
+    [7 /* 浅橙 */]: {
+      name: "浅橙",
+      background: "#ffe4c4",
+      background2: "#fff4e7",
+      primary: "rgb(255, 159, 10)"
+    },
+    [1 /* 红 */]: {
+      name: "红",
+      background: "#ffd6d4",
+      background2: "#f8ebeb",
+      primary: "rgb(255, 59, 48)"
+    }
   };
   var THEME_CONFIG_DARK = {
-    [0 /* 默认 */]: { name: "默认", background: "#121212", background2: "#333333", primary: "#121212" },
-    [1 /* 深色一 */]: { name: "深色一", background: "#15202b", background2: "#38444d", primary: "#15202b" },
-    [2 /* 深色二 */]: { name: "深色二", background: "#1f1f1f", background2: "#303030", primary: "#1f1f1f" },
-    [3 /* 深色三 */]: { name: "深色三", background: "#272822", background2: "#383932", primary: "#272822" },
-    [4 /* 高对比度蓝 */]: { name: "高对比度蓝", background: "#1c0c59", background2: "#191970", primary: "#1c0c59" },
-    [5 /* 高对比度红 */]: { name: "高对比度红", background: "#570D0D", background2: "#8B0000", primary: "#570D0D" },
-    [6 /* 高对比度绿 */]: { name: "高对比度绿", background: "#093333", background2: "#0c403f", primary: "#093333" },
-    [7 /* 纯黑 */]: { name: "纯黑", background: "#202123", background2: "#000000", primary: "#121212" }
+    [0 /* 默认 */]: {
+      name: "默认",
+      background: "#121212",
+      background2: "#333333",
+      primary: "#121212"
+    },
+    [1 /* 深色一 */]: {
+      name: "深色一",
+      background: "#15202b",
+      background2: "#38444d",
+      primary: "#15202b"
+    },
+    [2 /* 深色二 */]: {
+      name: "深色二",
+      background: "#1f1f1f",
+      background2: "#303030",
+      primary: "#1f1f1f"
+    },
+    [3 /* 深色三 */]: {
+      name: "深色三",
+      background: "#272822",
+      background2: "#383932",
+      primary: "#272822"
+    },
+    [4 /* 高对比度蓝 */]: {
+      name: "高对比度蓝",
+      background: "#1c0c59",
+      background2: "#191970",
+      primary: "#1c0c59"
+    },
+    [5 /* 高对比度红 */]: {
+      name: "高对比度红",
+      background: "#570D0D",
+      background2: "#8B0000",
+      primary: "#570D0D"
+    },
+    [6 /* 高对比度绿 */]: {
+      name: "高对比度绿",
+      background: "#093333",
+      background2: "#0c403f",
+      primary: "#093333"
+    },
+    [7 /* 纯黑 */]: {
+      name: "纯黑",
+      background: "#202123",
+      background2: "#000000",
+      primary: "#121212"
+    }
   };
   var INPUT_NAME_THEME = "theme";
   var INPUT_NAME_THEME_DARK = "themeDark";
@@ -3886,12 +4442,19 @@
   var appendPrefix = (str, mapCB) => str.split(",").map(mapCB).join(",");
   var myBackground = {
     init: async function() {
-      const { themeDark = 1 /* 深色一 */, themeLight = 0 /* 默认 */, colorText1 } = await myStorage.getConfig();
+      const {
+        themeDark = 1 /* 深色一 */,
+        themeLight = 0 /* 默认 */,
+        colorText1
+      } = await myStorage.getConfig();
       const useDark = await isDark();
       const isRegular = !useDark && themeLight === 0 /* 默认 */;
       fnAppendStyle(
         "CTZ_STYLE_BACKGROUND",
-        isRegular ? "" : (useDark ? this.dark(themeDark) : this.light(themeLight)) + fnReturnStr(`.ContentItem-title, body{color: ${colorText1}!important;}`, !!colorText1)
+        isRegular ? "" : (useDark ? this.dark(themeDark) : this.light(themeLight)) + fnReturnStr(
+          `.ContentItem-title, body{color: ${colorText1}!important;}`,
+          !!colorText1
+        )
       );
       const domHTML = dom("html");
       if (useDark) {
@@ -3928,7 +4491,16 @@
   var DARK_NAME_COLOR_LIGHT_LINK = `.ctz-zhida,.css-1esjagr,.css-ruirke,.css-117anjg a.UserLink-link,.RichContent--unescapable.is-collapsed .ContentItem-rightButton,.css-1qap1n7,.ContentItem-more,.ContentItem-title a:hover,.Profile-lightItem:hover,.Profile-lightItem:hover .Profile-lightItemValue,.css-p54aph:hover,.PushNotifications-item a:hover,.PushNotifications-item a,.NotificationList-Item-content .NotificationList-Item-link:hover,.SettingsQA a,a.QuestionMainAction:hover,.SimilarQuestions-item .Button,.CreatorSalt-IdentitySelect-Button,.signQr-leftContainer button:hover,.signQr-leftContainer a:hover,.Profile-sideColumnItemLink:hover,.FollowshipCard-link,.css-zzimsj:hover,.css-vphnkw,.css-1aqu4xd,.css-6m0nd1,.NumberBoard-item.Button:hover .NumberBoard-itemName, .NumberBoard-item.Button:hover .NumberBoard-itemValue, .NumberBoard-itema:hover .NumberBoard-itemName, .NumberBoard-itema:hover .NumberBoard-itemValue,a.external,.RichContent-EntityWord,.SideBarCollectionItem-title,.Tag-content,.LabelContainer div,.LabelContainer a,.KfeCollection-OrdinaryLabel-newStyle-mobile .KfeCollection-OrdinaryLabel-content,.KfeCollection-OrdinaryLabel-newStyle-pc .KfeCollection-OrdinaryLabel-content,.KfeCollection-CreateSaltCard-button,.KfeCollection-PcCollegeCard-searchMore,.css-15m2p8i > a:hover,#CTZ_SUSPENSION_SWITCH>a:hover`;
   var createHTMLBackgroundSetting = (domMain) => {
     const radioBackground = (name, value, background, color, label, primary) => `<label class="ctz-background-item">${`<input class="${CLASS_INPUT_CLICK}" name="${name}" type="radio" value="${value}"/><div class="ctz-background-item-div" style="background: ${primary || background};color: ${color}"></div><div class="ctz-background-item-border"></div><div class="ctz-background-item-name">${label}</div>`}</label>`;
-    const themeToRadio = (o, className, color) => Object.keys(o).map((key) => radioBackground(className, key, o[key].background, color, o[key].name, o[key].primary)).join("");
+    const themeToRadio = (o, className, color) => Object.keys(o).map(
+      (key) => radioBackground(
+        className,
+        key,
+        o[key].background,
+        color,
+        o[key].name,
+        o[key].primary
+      )
+    ).join("");
     dom(".ctz-set-background", domMain).innerHTML = `<div class="ctz-form-box-item">${`<div>主题</div><div id="CTZ_BACKGROUND">${THEMES.map((i) => radioBackground(INPUT_NAME_THEME, i.value, i.background, i.color, i.label, i.background)).join("")}</div>`}</div><div class="ctz-form-box-item">${`<div>浅色主题</div><div id="CTZ_BACKGROUND_LIGHT">${themeToRadio(THEME_CONFIG_LIGHT, INPUT_NAME_ThEME_LIGHT, "#000")}</div>`}</div><div class="ctz-form-box-item">${`<div>深色主题</div><div id="CTZ_BACKGROUND_DARK">${themeToRadio(THEME_CONFIG_DARK, INPUT_NAME_THEME_DARK, "#f7f9f9")}</div>`}</div>`;
   };
   var doHighlightOriginal = async (backgroundHighlightOriginal = "", themeDark, themeLight) => "background: " + (backgroundHighlightOriginal ? `${backgroundHighlightOriginal}!important;` : await isDark() ? `${THEME_CONFIG_DARK[themeDark].background2}!important;` : +themeLight === 0 /* 默认 */ ? "rgb(251,248,241)!important;" : `${THEME_CONFIG_LIGHT[themeLight].background}!important;`);
@@ -3968,8 +4540,16 @@
   var initBlockedWords = async () => {
     const config = await myStorage.getConfig();
     const arr = [
-      { domFind: dom(BLOCK_WORDS_LIST), name: "filterKeywords", domInput: dom('[name="inputBlockedWord"]') },
-      { domFind: dom(BLOCK_WORDS_ANSWER), name: "blockWordsAnswer", domInput: dom('[name="inputBlockedWordAnswer"]') }
+      {
+        domFind: dom(BLOCK_WORDS_LIST),
+        name: "filterKeywords",
+        domInput: dom('[name="inputBlockedWord"]')
+      },
+      {
+        domFind: dom(BLOCK_WORDS_ANSWER),
+        name: "blockWordsAnswer",
+        domInput: dom('[name="inputBlockedWordAnswer"]')
+      }
     ];
     for (let i = 0, len = arr.length; i < len; i++) {
       const { domFind, name, domInput } = arr[i];
@@ -4823,15 +5403,30 @@
       value: ".SearchSideBar{display: none}"
     },
     {
-      keys: ["hiddenHomeCreatorEntrance", "hiddenHomeRecommendFollow", "hiddenHomeCategory", "hiddenHomeCategoryMore", "hiddenHomeFooter"],
+      keys: [
+        "hiddenHomeCreatorEntrance",
+        "hiddenHomeRecommendFollow",
+        "hiddenHomeCategory",
+        "hiddenHomeCategoryMore",
+        "hiddenHomeFooter"
+      ],
       value: ".Topstory-mainColumn{margin: 0 auto;}"
     },
     {
-      keys: ["hiddenHomeListTabFollow", "hiddenHomeListTabRecommend", "hiddenHomeListTabHot", "hiddenHomeListTabVideo"],
+      keys: [
+        "hiddenHomeListTabFollow",
+        "hiddenHomeListTabRecommend",
+        "hiddenHomeListTabHot",
+        "hiddenHomeListTabVideo"
+      ],
       value: ".Topstory-container .TopstoryTabs{display: none}"
     },
     {
-      keys: ["hiddenTopicRightNumberBoard", "hiddenTopicRightParentChild", "hiddenTopicRightFooter"],
+      keys: [
+        "hiddenTopicRightNumberBoard",
+        "hiddenTopicRightParentChild",
+        "hiddenTopicRightFooter"
+      ],
       value: '[data-za-detail-view-path-module="TopicItem"]>div:nth-child(2){display: none;}'
     },
     {
@@ -4880,7 +5475,8 @@
     const target = mutationsList[0].target;
     const targetClassList = target.classList;
     const { showGIFinDialog } = await myStorage.getConfig();
-    if (!(targetClassList.contains("isPlaying") && !targetClassList.contains("css-1isopsn") && showGIFinDialog)) return;
+    if (!(targetClassList.contains("isPlaying") && !targetClassList.contains("css-1isopsn") && showGIFinDialog))
+      return;
     const nodeVideo = target.querySelector("video");
     const nodeImg = target.querySelector("img");
     const srcImg = nodeImg ? nodeImg.src : "";
@@ -4894,7 +5490,10 @@
       for (let i = 0, len = nodeGIFs.length; i < len; i++) {
         const item = nodeGIFs[i];
         item.classList.add("ctz-processed");
-        observerGIF.observe(item, { attributes: true, attributeFilter: ["class"] });
+        observerGIF.observe(item, {
+          attributes: true,
+          attributeFilter: ["class"]
+        });
       }
     } else {
       observerGIF.disconnect();
@@ -4957,8 +5556,12 @@
       const nodeImage = domById("root").querySelector(`img[src="${src}"]`) || domById("root").querySelector(`img[data-original="${src}"]`);
       const nodeContentInner = domP(nodeImage, "class", "RichContent-inner") || domP(nodeImage, "class", "Post-RichTextContainer") || domP(nodeImage, "class", "QuestionRichText");
       if (nodeContentInner) {
-        const images = Array.from(nodeContentInner.querySelectorAll("img"));
-        const index2 = images.findIndex((i) => i.src === src || i.getAttribute("data-original") === src);
+        const images = Array.from(
+          nodeContentInner.querySelectorAll("img")
+        );
+        const index2 = images.findIndex(
+          (i) => i.src === src || i.getAttribute("data-original") === src
+        );
         const dialogChange = (nodeDialog, nodeImage2) => {
           const originSrc = nodeImage2.getAttribute("data-original") || nodeImage2.src;
           const { width, height, top, left, scaleX, scaleY } = formatPreviewSize(nodeImage2);
@@ -4995,7 +5598,9 @@
       return;
     }
     timestamp = nTimestamp;
-    const nodes = domA(`.ContentItem .ContentItem-actions:not(.${CLASS_JUST_NUMBER})`);
+    const nodes = domA(
+      `.ContentItem .ContentItem-actions:not(.${CLASS_JUST_NUMBER})`
+    );
     nodes.forEach((item) => {
       item.classList.add(CLASS_JUST_NUMBER);
       const buttonVoteUp = item.querySelector(".VoteButton--up");
@@ -5004,10 +5609,22 @@
       const buttonShare = item.querySelector(".Zi--Share") ? domP(item.querySelector(".Zi--Share"), "class", "Button") : void 0;
       const buttonCollection = item.querySelector(".Zi--Star") ? domP(item.querySelector(".Zi--Star"), "class", "Button") : void 0;
       const buttonLike = item.querySelector(".Zi--Heart") ? domP(item.querySelector(".Zi--Heart"), "class", "Button") : void 0;
-      buttonVoteUp && (buttonVoteUp.innerHTML = (buttonVoteUp.innerHTML || "").replace(/(已)?赞同\s*/, ""));
-      buttonComment && (buttonComment.innerHTML = (buttonComment.innerHTML || "").replace(/\s*(条|添加|收起)?评论/, ""));
-      buttonShare && (buttonShare.innerHTML = (buttonShare.innerHTML || "").replace(/分享/, ""));
-      buttonCollection && (buttonCollection.innerHTML = (buttonCollection.innerHTML || "").replace(/(取消)?收藏/, ""));
+      buttonVoteUp && (buttonVoteUp.innerHTML = (buttonVoteUp.innerHTML || "").replace(
+        /(已)?赞同\s*/,
+        ""
+      ));
+      buttonComment && (buttonComment.innerHTML = (buttonComment.innerHTML || "").replace(
+        /\s*(条|添加|收起)?评论/,
+        ""
+      ));
+      buttonShare && (buttonShare.innerHTML = (buttonShare.innerHTML || "").replace(
+        /分享/,
+        ""
+      ));
+      buttonCollection && (buttonCollection.innerHTML = (buttonCollection.innerHTML || "").replace(
+        /(取消)?收藏/,
+        ""
+      ));
       buttonLike && (buttonLike.innerHTML = (buttonLike.innerHTML || "").replace(/喜欢/, ""));
     });
   };
@@ -5087,7 +5704,8 @@
   var replaceBlockedCommentContent = (item, commentBoxClass, blockedUser, showBlockUserTagType) => {
     const commentBox = item.querySelector(commentBoxClass);
     const commentContent = commentBox && commentBox.querySelector(".CommentContent") || item.querySelector(".CommentContent");
-    if (!commentContent || commentContent.classList.contains(CLASS_BLOCKED_CONTENT_REPLACEMENT4)) return;
+    if (!commentContent || commentContent.classList.contains(CLASS_BLOCKED_CONTENT_REPLACEMENT4))
+      return;
     commentContent.innerHTML = BLOCKED_CONTENT_REPLACEMENT_TEXT4 + createBlockedUserTagHTML(showBlockUserTagType, blockedUser);
     commentContent.classList.add(CLASS_BLOCKED_CONTENT_REPLACEMENT4);
     fnLog(`已将黑名单用户的评论替换为 ***，${blockedUser.name}`);
@@ -5102,7 +5720,13 @@
     }
     const commentAuthors = store.getCommentAuthors();
     const config = await myStorage.getConfig();
-    const { removeBlockUserComment, replaceBlockUserContentWithStar, showBlockUserComment, showBlockUserCommentTag, showBlockUserTagType } = config;
+    const {
+      removeBlockUserComment,
+      replaceBlockUserContentWithStar,
+      showBlockUserComment,
+      showBlockUserCommentTag,
+      showBlockUserTagType
+    } = config;
     const comments = nodeComments.children;
     for (let i = 0, len = comments.length; i < len; i++) {
       const item = comments[i];
@@ -5111,15 +5735,20 @@
         item.addEventListener("click", buttonListener);
         continue;
       }
-      if (!item.getAttribute(ATTR_ID) || item.classList.contains(CTZ_HIDDEN_ITEM_CLASS)) continue;
-      const itemUserBox = item.querySelector(`${commentBoxClass} .css-1bklfe6 .css-swj9d4`);
+      if (!item.getAttribute(ATTR_ID) || item.classList.contains(CTZ_HIDDEN_ITEM_CLASS))
+        continue;
+      const itemUserBox = item.querySelector(
+        `${commentBoxClass} .css-1bklfe6 .css-swj9d4`
+      );
       if (!itemUserBox) continue;
       const itemCommentUsers = itemUserBox.querySelectorAll(".css-1tww9qq");
       let isHidden = false;
       let blockedUserToReplace = void 0;
       itemCommentUsers.forEach(async (userOne, index2) => {
         if (isHidden) return;
-        const userLink = userOne.querySelector(".css-1gomreu a");
+        const userLink = userOne.querySelector(
+          ".css-1gomreu a"
+        );
         if (!userLink) return;
         const userId = getUserIdFromPeopleLink(userLink.href);
         const blockedUserInfo = findBlockedUserWithType(config, userId);
@@ -5139,7 +5768,13 @@
         if (!commentUserInfo) return;
         const nBox = domC("div", {
           className: CLASS_BLOCK_USER_BOX,
-          innerHTML: changeBlockedUsersBox(isBlocked, showBlockUserComment, showBlockUserCommentTag, showBlockUserTagType, findUser)
+          innerHTML: changeBlockedUsersBox(
+            isBlocked,
+            showBlockUserComment,
+            showBlockUserCommentTag,
+            showBlockUserTagType,
+            findUser
+          )
         });
         let currentBlockedSource = blockedUserInfo?.listType;
         let currentBlockedUser = findUser;
@@ -5148,13 +5783,21 @@
           const target = event.target;
           if (target.classList.contains(CLASS_BTN_REMOVE_BLOCKED)) {
             if (currentBlockedSource === BLOCKED_USER_LIST_TYPE.local) {
-              await removeItemAfterBlock(commentUserInfo, BLOCKED_USER_LIST_TYPE.local);
+              await removeItemAfterBlock(
+                commentUserInfo,
+                BLOCKED_USER_LIST_TYPE.local
+              );
             } else {
               await removeBlockUser(commentUserInfo);
             }
             currentBlockedSource = void 0;
             currentBlockedUser = void 0;
-            me.innerHTML = changeBlockedUsersBox(false, showBlockUserComment, showBlockUserCommentTag, showBlockUserTagType);
+            me.innerHTML = changeBlockedUsersBox(
+              false,
+              showBlockUserComment,
+              showBlockUserCommentTag,
+              showBlockUserTagType
+            );
             return;
           }
           if (target.classList.contains(CLASS_BTN_ADD_BLOCKED)) {
@@ -5162,7 +5805,13 @@
             if (!listType) return;
             currentBlockedSource = listType;
             currentBlockedUser = commentUserInfo;
-            me.innerHTML = changeBlockedUsersBox(true, showBlockUserComment, showBlockUserCommentTag, showBlockUserTagType, currentBlockedUser);
+            me.innerHTML = changeBlockedUsersBox(
+              true,
+              showBlockUserComment,
+              showBlockUserCommentTag,
+              showBlockUserTagType,
+              currentBlockedUser
+            );
             return;
           }
         };
@@ -5174,13 +5823,20 @@
         continue;
       }
       if (blockedUserToReplace) {
-        replaceBlockedCommentContent(item, commentBoxClass, blockedUserToReplace, showBlockUserTagType);
+        replaceBlockedCommentContent(
+          item,
+          commentBoxClass,
+          blockedUserToReplace,
+          showBlockUserTagType
+        );
       }
       formatComments(item, ".css-ivj5f8");
     }
   };
   var closeCommentDialog = () => {
-    const button = dom(`.${CLASS_ZHIHU_COMMENT_DIALOG} button[aria-label="关闭"]`);
+    const button = dom(
+      `.${CLASS_ZHIHU_COMMENT_DIALOG} button[aria-label="关闭"]`
+    );
     button && button.click();
   };
   var myListenSearchListItem = {
@@ -5198,20 +5854,31 @@
         return;
       }
       this.initTimestamp = currentTime;
-      const nodes = domA(`.SearchResult-Card[role="listitem"]:not(.${CLASS_LISTENED})`);
+      const nodes = domA(
+        `.SearchResult-Card[role="listitem"]:not(.${CLASS_LISTENED})`
+      );
       if (!nodes.length) return;
-      const { removeItemAboutVideo, removeItemAboutArticle, removeItemAboutAD, removeLessVote, lessVoteNumber = 0 } = await myStorage.getConfig();
+      const {
+        removeItemAboutVideo,
+        removeItemAboutArticle,
+        removeItemAboutAD,
+        removeLessVote,
+        lessVoteNumber = 0
+      } = await myStorage.getConfig();
       for (let i = 0, len = nodes.length; i < len; i++) {
         let message2 = "";
         const nodeItem = nodes[i];
         nodeItem.classList.add(CLASS_LISTENED);
-        if (!nodeItem || nodeItem.classList.contains(CTZ_HIDDEN_ITEM_CLASS)) continue;
+        if (!nodeItem || nodeItem.classList.contains(CTZ_HIDDEN_ITEM_CLASS))
+          continue;
         const haveAD = removeItemAboutAD && nodeItem.querySelector(".KfeCollection-PcCollegeCard-root");
         const haveArticle = removeItemAboutArticle && nodeItem.querySelector(".ArticleItem");
         const haveVideo = removeItemAboutVideo && nodeItem.querySelector(".ZvideoItem");
         (haveAD || haveArticle || haveVideo) && (message2 = "列表种类屏蔽");
         if (removeLessVote && !message2) {
-          const elementUpvote = nodeItem.querySelector(".ContentItem-actions .VoteButton--up");
+          const elementUpvote = nodeItem.querySelector(
+            ".ContentItem-actions .VoteButton--up"
+          );
           if (elementUpvote) {
             const ariaLabel = elementUpvote.getAttribute("aria-label");
             if (ariaLabel) {
@@ -5231,9 +5898,11 @@
         clearTimeout(this.retryTimer);
         this.retryTimer = void 0;
       }
-      domA(`.SearchResult-Card[role="listitem"].${CLASS_LISTENED}`).forEach((item) => {
-        item.classList.remove(CLASS_LISTENED);
-      });
+      domA(`.SearchResult-Card[role="listitem"].${CLASS_LISTENED}`).forEach(
+        (item) => {
+          item.classList.remove(CLASS_LISTENED);
+        }
+      );
     },
     restart: function() {
       this.reset();
@@ -5262,7 +5931,9 @@
           }
         };
         const fnToInviteAll = () => {
-          const nodeInvites = domA(".QuestionInvitation .ContentItem-extra button");
+          const nodeInvites = domA(
+            ".QuestionInvitation .ContentItem-extra button"
+          );
           nodeInvites.forEach((item) => {
             !item.disabled && !item.classList.contains("AutoInviteItem-button--closed") && item.click();
           });
@@ -5324,7 +5995,9 @@
     baidu: "https://www.baidu.com/favicon.ico"
   };
   var createHTMLTitleICOChange = (nDomMain) => {
-    dom("#CTZ_TITLE_ICO", nDomMain).innerHTML = Object.entries(ICO_URL).map(([key, value]) => `<label><input class="ctz-i" name="titleIco" type="radio" value="${key}" /><img src="${value}" alt="${key}"></label>`).join("");
+    dom("#CTZ_TITLE_ICO", nDomMain).innerHTML = Object.entries(ICO_URL).map(
+      ([key, value]) => `<label><input class="ctz-i" name="titleIco" type="radio" value="${key}" /><img src="${value}" alt="${key}"></label>`
+    ).join("");
   };
   var REGEXP_MESSAGE = /^\([^()]+\)/;
   var changeTitle = async () => {
@@ -5356,7 +6029,10 @@
   };
   var buttonConfirmPageTitle = async () => {
     const nodeTitle = dom('[name="globalTitle"]');
-    await myStorage.updateConfigItem("globalTitle", nodeTitle ? nodeTitle.value : "");
+    await myStorage.updateConfigItem(
+      "globalTitle",
+      nodeTitle ? nodeTitle.value : ""
+    );
     changeTitle();
     message("网页标题修改成功");
   };
@@ -5397,7 +6073,10 @@
         moveTimeout && clearTimeout(moveTimeout);
         moveTimeout = setTimeout(async () => {
           clearTimeout(moveTimeout);
-          await myStorage.updateConfigItem(`${name}Po`, `left: ${evenLeft}px; top: ${evenTop}px;`);
+          await myStorage.updateConfigItem(
+            `${name}Po`,
+            `left: ${evenLeft}px; top: ${evenTop}px;`
+          );
         }, 500);
       };
       document.onmouseup = () => {
@@ -5469,7 +6148,12 @@
       const dy = ev.clientY - eT;
       me.style.transitionProperty = "none";
       document.onmousemove = (moveEvent) => {
-        const { useTop, useLeft, top, left, bottom, right } = formatPosition(me, moveEvent, dx, dy);
+        const { useTop, useLeft, top, left, bottom, right } = formatPosition(
+          me,
+          moveEvent,
+          dx,
+          dy
+        );
         me.style.left = useLeft ? `${left}px` : "";
         me.style.right = !useLeft ? `${right}px` : "";
         me.style.top = useTop ? `${top}px` : "";
@@ -5477,7 +6161,12 @@
         isMove = true;
       };
       document.onmouseup = (eventFinally) => {
-        const { useTop, useLeft, top, left, bottom, right } = formatPosition(me, eventFinally, dx, dy);
+        const { useTop, useLeft, top, left, bottom, right } = formatPosition(
+          me,
+          eventFinally,
+          dx,
+          dy
+        );
         const isUpDown = config.suspensionOpen === "1" /* 上下 */;
         me.style.left = useLeft ? isUpDown ? `${left}px` : "0" : "";
         me.style.right = !useLeft ? isUpDown ? `${right}px` : "0" : "";
@@ -5511,14 +6200,28 @@
       };
     };
   };
-  var SUSPENSION_SWITCH_TYPE_LIST = ["suspensionSwitchFollow", "suspensionSwitchDefault", "suspensionSwitchHot", "suspensionSwitchColumnSquare", "suspensionSwitchRingFeeds"];
-  var SHOW_SWITCH_PATHNAMES = ["/follow", "/", "/hot", "/column-square", "/ring-feeds"];
+  var SUSPENSION_SWITCH_TYPE_LIST = [
+    "suspensionSwitchFollow",
+    "suspensionSwitchDefault",
+    "suspensionSwitchHot",
+    "suspensionSwitchColumnSquare",
+    "suspensionSwitchRingFeeds"
+  ];
+  var SHOW_SWITCH_PATHNAMES = [
+    "/follow",
+    "/",
+    "/hot",
+    "/column-square",
+    "/ring-feeds"
+  ];
   var onChangeSuspensionSwitch = async () => {
     if (SHOW_SWITCH_PATHNAMES.includes(window.location.pathname)) {
       const config = await myStorage.getConfig();
       const { suspensionSwitch, suspensionSwitchPo } = config;
       const domSwitch = document.getElementById("CTZ_SUSPENSION_SWITCH");
-      const domFormChildren = document.getElementById("CTZ_FORM_CHILDREN_SUSPENSION_SWITCH");
+      const domFormChildren = document.getElementById(
+        "CTZ_FORM_CHILDREN_SUSPENSION_SWITCH"
+      );
       domSwitch.style.cssText += `display: ${suspensionSwitch ? "block" : "none"}; ${suspensionSwitchPo}`;
       domFormChildren.style.display = suspensionSwitch ? "block" : "none";
       SUSPENSION_SWITCH_TYPE_LIST.forEach((type) => {
@@ -5549,7 +6252,11 @@
     }
     changeSizeBeforeResize();
   };
-  var CONTENT_HREF = ["www.zhihu.com/question/", "zhuanlan.zhihu.com/p/", "www.zhihu.com/zvideo/"];
+  var CONTENT_HREF = [
+    "www.zhihu.com/question/",
+    "zhuanlan.zhihu.com/p/",
+    "www.zhihu.com/zvideo/"
+  ];
   var initHistoryView = async () => {
     const { href, origin, pathname } = location;
     let isContentHref = false;
@@ -5606,27 +6313,49 @@
   ];
   var BASIC_SHOW = [
     [
-      { label: `列表 - 标题类别显示<b style="color: #ec7259">「问题」</b>`, value: "listTitleTagQuestion" },
-      { label: `列表 - 标题类别显示<b style="color: #00965e">「文章」</b>`, value: "listTitleTagArticle" },
-      { label: `列表 - 标题类别显示<b style="color: #12c2e9">「视频」</b>`, value: "listTitleTagVideo" },
-      { label: `列表 - 标题类别显示<b style="color: #9c27b0">「想法」</b>`, value: "listTitleTagPin" },
+      {
+        label: `列表 - 标题类别显示<b style="color: #ec7259">「问题」</b>`,
+        value: "listTitleTagQuestion"
+      },
+      {
+        label: `列表 - 标题类别显示<b style="color: #00965e">「文章」</b>`,
+        value: "listTitleTagArticle"
+      },
+      {
+        label: `列表 - 标题类别显示<b style="color: #12c2e9">「视频」</b>`,
+        value: "listTitleTagVideo"
+      },
+      {
+        label: `列表 - 标题类别显示<b style="color: #9c27b0">「想法」</b>`,
+        value: "listTitleTagPin"
+      },
       { label: "列表和回答 - 点击高亮边框", value: "highlightListItem" },
       { label: "列表 - 「···」按钮移动到最右侧", value: "fixedListItemMore" },
       { label: "列表 - 显示「直达问题」按钮", value: "listOutputToQuestion" }
     ],
+    [{ label: "操作栏仅显示数字和图标", value: "justNumberInAction" }],
     [
-      { label: "操作栏仅显示数字和图标", value: "justNumberInAction" }
-    ],
-    [
-      { label: "问题详情 - 替换回答顶部赞同数显示（实时显示点赞数量）", value: "topVote" },
+      {
+        label: "问题详情 - 替换回答顶部赞同数显示（实时显示点赞数量）",
+        value: "topVote"
+      },
       { label: "问题详情 - 一键获取回答链接", value: "copyAnswerLink" },
-      { label: "回答和文章顶部显示「导出当前内容/回答按钮」", value: "topExportContent" }
+      {
+        label: "回答和文章顶部显示「导出当前内容/回答按钮」",
+        value: "topExportContent"
+      }
     ],
     [
       { label: "用户主页 - 内容发布和修改时间", value: "userHomeContentTimeTop" },
       { label: "列表 - 发布和修改时间", value: "listItemCreatedAndModifiedTime" },
-      { label: "问题详情 - 问题 - 发布和修改时间", value: "questionCreatedAndModifiedTime" },
-      { label: "问题详情 - 回答 - 发布和修改时间", value: "answerItemCreatedAndModifiedTime" },
+      {
+        label: "问题详情 - 问题 - 发布和修改时间",
+        value: "questionCreatedAndModifiedTime"
+      },
+      {
+        label: "问题详情 - 回答 - 发布和修改时间",
+        value: "answerItemCreatedAndModifiedTime"
+      },
       { label: "文章 - 发布时间", value: "articleCreateTimeToTop" }
     ],
     [
@@ -5680,7 +6409,13 @@
   ];
   var FILTER_LIST = [
     [{ label: "屏蔽顶部活动推广", value: "removeTopAD" }],
-    [{ label: "屏蔽匿名用户提出的问题", value: "removeAnonymousQuestion", needFetch: true }],
+    [
+      {
+        label: "屏蔽匿名用户提出的问题",
+        value: "removeAnonymousQuestion",
+        needFetch: true
+      }
+    ],
     [
       { label: "关注列表屏蔽自己的操作", value: "removeMyOperateAtFollow" },
       { label: "关注列表过滤关注人赞同回答", value: "removeFollowVoteAnswer" },
@@ -5697,15 +6432,27 @@
   ];
   var HIGH_PERFORMANCE = [
     [
-      { label: "推荐列表高性能模式", value: "highPerformanceRecommend", tooltip: "推荐列表内容最多保留50条，超出则删除之前内容" },
-      { label: "回答页高性能模式", value: "highPerformanceAnswer", tooltip: "回答列表最多保留30条回答，超出则删除之前回答" }
+      {
+        label: "推荐列表高性能模式",
+        value: "highPerformanceRecommend",
+        tooltip: "推荐列表内容最多保留50条，超出则删除之前内容"
+      },
+      {
+        label: "回答页高性能模式",
+        value: "highPerformanceAnswer",
+        tooltip: "回答列表最多保留30条回答，超出则删除之前回答"
+      }
     ]
   ];
   var initHTML = () => {
     const nDomMain = domC("div", { id: "CTZ_MAIN", innerHTML: INNER_HTML });
     dom(".ctz-version", nDomMain).innerText = "version: " + GM_info.script.version;
     dom("#CTZ_DEFAULT_SELF", nDomMain).innerHTML = DEFAULT_FUNCTION.map(
-      ({ title, commit }) => createHTMLFormItem({ label: title, value: commit || "", extraClass: "ctz-form-box-item-vertical" })
+      ({ title, commit }) => createHTMLFormItem({
+        label: title,
+        value: commit || "",
+        extraClass: "ctz-form-box-item-vertical"
+      })
     ).join("");
     dom("#CTZ_BASIS_SHOW_CONTENT", nDomMain).innerHTML = createHTMLFormBoxSwitch(BASIC_SHOW);
     dom("#CTZ_HIGH_PERFORMANCE", nDomMain).innerHTML = createHTMLFormBoxSwitch(HIGH_PERFORMANCE);
@@ -5784,7 +6531,10 @@
   function scheduleHeavy() {
     if (heavyTimer) return;
     const now = Date.now();
-    const wait = Math.max(HEAVY_TRIGGER_DELAY, HEAVY_MIN_INTERVAL - (now - lastHeavyRunAt));
+    const wait = Math.max(
+      HEAVY_TRIGGER_DELAY,
+      HEAVY_MIN_INTERVAL - (now - lastHeavyRunAt)
+    );
     heavyTimer = setTimeout(() => {
       heavyTimer = void 0;
       runHeavyTasks().catch(() => void 0);
@@ -5840,7 +6590,9 @@
         collection: () => myCollectionExport.init()
       });
       globalTitle !== document.title && changeTitle();
-      const nodeSearchBarInput = dom(".SearchBar-input input");
+      const nodeSearchBarInput = dom(
+        ".SearchBar-input input"
+      );
       if (hiddenSearchBoxTopSearch && nodeSearchBarInput && !hasSetSearchPlaceholder) {
         nodeSearchBarInput.placeholder = "";
         hasSetSearchPlaceholder = true;
@@ -6134,7 +6886,16 @@
     });
     const T0 = performance.now();
     const { hostname, href, pathname, hash } = location;
-    const { setFetchHeaders, getFetchHeaders, findRemoveRecommends, setUserAnswer, setUserArticle, setUserInfo, findRemoveAnswers, setJsInitialData } = store;
+    const {
+      setFetchHeaders,
+      getFetchHeaders,
+      findRemoveRecommends,
+      setUserAnswer,
+      setUserArticle,
+      setUserInfo,
+      findRemoveAnswers,
+      setJsInitialData
+    } = store;
     async function onDocumentStart() {
       if (!HTML_HOOTS.includes(hostname) || window.frameElement) return;
       if (!document.head) {
@@ -6153,7 +6914,12 @@
           ...CONFIG_DEFAULT,
           ...savedConfig
         };
-        ["listTitleTagQuestion", "listTitleTagArticle", "listTitleTagVideo", "listTitleTagPin"].forEach((key) => {
+        [
+          "listTitleTagQuestion",
+          "listTitleTagArticle",
+          "listTitleTagVideo",
+          "listTitleTagPin"
+        ].forEach((key) => {
           if (savedConfig[key] === void 0 && typeof savedConfig.questionTitleTag === "boolean") {
             config[key] = savedConfig.questionTitleTag;
           }
@@ -6166,7 +6932,9 @@
       mySize.init();
       checkThemeDarkOrLight();
       changeVideoStyle();
-      dom("html").classList.add(/www\.zhihu\.com\/column/.test(href) ? "zhuanlan" : EXTRA_CLASS_HTML[hostname]);
+      dom("html").classList.add(
+        /www\.zhihu\.com\/column/.test(href) ? "zhuanlan" : EXTRA_CLASS_HTML[hostname]
+      );
       const { fetchInterceptStatus } = config;
       if (fetchInterceptStatus) {
         fnLog("已开启接口拦截");
@@ -6183,26 +6951,48 @@
           const reqUrl = typeof url === "string" ? url : url && url.url || String(url);
           const request = /\/api\/v4\/questions\/[^/]+\/feeds/.test(reqUrl) ? myAnswerPagination.fetchFeeds(originFetch, url, reqUrl, opt) : originFetch(url, opt);
           return request.then((res) => {
-            interceptionResponse(res, /\/api\/v3\/feed\/topstory\/recommend/, (r) => {
-              myListenList.dataLoad();
-              findRemoveRecommends(r.data);
-            });
+            interceptionResponse(
+              res,
+              /\/api\/v3\/feed\/topstory\/recommend/,
+              (r) => {
+                myListenList.dataLoad();
+                findRemoveRecommends(r.data);
+              }
+            );
             interceptionResponse(res, /\/api\/v3\/moments/, (r) => {
               myListenList.dataLoad();
             });
-            interceptionResponse(res, /\api\/v4\/members\/[^/]+\/answers/, (r) => setUserAnswer(r.data, res.url));
-            interceptionResponse(res, /\api\/v4\/members\/[^/]+\/articles/, (r) => setUserArticle(r.data, res.url));
+            interceptionResponse(
+              res,
+              /\api\/v4\/members\/[^/]+\/answers/,
+              (r) => setUserAnswer(r.data, res.url)
+            );
+            interceptionResponse(
+              res,
+              /\api\/v4\/members\/[^/]+\/articles/,
+              (r) => setUserArticle(r.data, res.url)
+            );
             interceptionResponse(res, /\/api\/v4\/me\?/, (r) => {
               setUserInfo(r);
               appendHomeLink();
             });
-            interceptionResponse(res, /\/api\/v4\/comment_v5/, (r) => formatCommentAuthors(r.data));
-            interceptionResponse(res, /\/api\/v4\/questions\/[^/]+\/feeds/, (r) => {
-              myListenAnswer.dataLoad();
-              const answerTargets = r.data.map((i) => formatDataToHump(i.target));
-              findRemoveAnswers(answerTargets);
-              myAnswerPagination.onFeedsResponse(r, res.url);
-            });
+            interceptionResponse(
+              res,
+              /\/api\/v4\/comment_v5/,
+              (r) => formatCommentAuthors(r.data)
+            );
+            interceptionResponse(
+              res,
+              /\/api\/v4\/questions\/[^/]+\/feeds/,
+              (r) => {
+                myListenAnswer.dataLoad();
+                const answerTargets = r.data.map(
+                  (i) => formatDataToHump(i.target)
+                );
+                findRemoveAnswers(answerTargets);
+                myAnswerPagination.onFeedsResponse(r, res.url);
+              }
+            );
             interceptResponseForBlocked(res, opt);
             return res;
           });
@@ -6218,7 +7008,9 @@
       }
       if (HTML_HOOTS.includes(hostname) && !window.frameElement) {
         try {
-          const JsData = JSON.parse(domById("js-initialData") ? domById("js-initialData").innerText : "{}");
+          const JsData = JSON.parse(
+            domById("js-initialData") ? domById("js-initialData").innerText : "{}"
+          );
           setJsInitialData(JsData);
           try {
             const prevRecommend = JsData.initialState.topstory.recommend.serverPayloadOrigin.data;
@@ -6264,7 +7056,9 @@
           initVideoDownload(nodeArticle);
         }
       }
-      fnLog(`加载完毕, 加载时长: ${Math.floor((performance.now() - T0) / 10) / 100}s, 可使用 shift + . 或点击左侧眼睛按钮唤起修改器弹窗`);
+      fnLog(
+        `加载完毕, 加载时长: ${Math.floor((performance.now() - T0) / 10) / 100}s, 可使用 shift + . 或点击左侧眼睛按钮唤起修改器弹窗`
+      );
     };
     const historyToChangePathname = () => {
       pathnameHasFn({
@@ -6288,7 +7082,8 @@
     let prevHash = hash;
     let prevPathname = pathname;
     const changeHistory = () => {
-      if (location.hash !== prevHash && prevPathname === location.pathname) return;
+      if (location.hash !== prevHash && prevPathname === location.pathname)
+        return;
       prevHash = location.hash;
       prevPathname = location.pathname;
       historyToChangePathname();

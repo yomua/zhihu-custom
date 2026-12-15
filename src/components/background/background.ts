@@ -1,25 +1,48 @@
-import { CLASS_MESSAGE, dom, fnAppendStyle, fnReturnStr, myStorage } from '../../tools';
+import {
+  CLASS_MESSAGE,
+  dom,
+  fnAppendStyle,
+  fnReturnStr,
+  myStorage,
+} from '../../tools';
 import { isDark } from './dark';
-import { EThemeDark, EThemeLight, THEME_CONFIG_DARK, THEME_CONFIG_LIGHT } from './types';
+import {
+  EThemeDark,
+  EThemeLight,
+  THEME_CONFIG_DARK,
+  THEME_CONFIG_LIGHT,
+} from './types';
 
 /** 匹配类名以i开始部分 */
-const appendClassStart = (str: string) => appendPrefix(str, (i) => `[class|="${i}"]`);
+const appendClassStart = (str: string) =>
+  appendPrefix(str, (i) => `[class|="${i}"]`);
 
 /** 样式名逗号分隔批量添加前缀 */
-const appendPrefix = (str: string, mapCB: (i: string) => string) => str.split(',').map(mapCB).join(',');
+const appendPrefix = (str: string, mapCB: (i: string) => string) =>
+  str.split(',').map(mapCB).join(',');
 
 /** 修改页面背景的 css */
 export const myBackground = {
   /** 初始化 */
   init: async function () {
-    const { themeDark = EThemeDark.深色一, themeLight = EThemeLight.默认, colorText1 } = await myStorage.getConfig();
+    const {
+      themeDark = EThemeDark.深色一,
+      themeLight = EThemeLight.默认,
+      colorText1,
+    } = await myStorage.getConfig();
     const useDark = await isDark();
 
     const isRegular = !useDark && themeLight === EThemeLight.默认;
 
     fnAppendStyle(
       'CTZ_STYLE_BACKGROUND',
-      isRegular ? '' : (useDark ? this.dark(themeDark) : this.light(themeLight)) + fnReturnStr(`.ContentItem-title, body{color: ${colorText1}!important;}`, !!colorText1),
+      isRegular
+        ? ''
+        : (useDark ? this.dark(themeDark) : this.light(themeLight)) +
+            fnReturnStr(
+              `.ContentItem-title, body{color: ${colorText1}!important;}`,
+              !!colorText1,
+            ),
     );
 
     const domHTML = dom('html')!;
@@ -35,7 +58,10 @@ export const myBackground = {
   light: function (lightKey: EThemeLight) {
     if (+lightKey === +EThemeLight.默认) return '';
     const { background, background2 } = THEME_CONFIG_LIGHT[lightKey];
-    return cssBackground(background, background2) + `.MenuBar-root-rQeFm{border-color: ${background}!important;}`;
+    return (
+      cssBackground(background, background2) +
+      `.MenuBar-root-rQeFm{border-color: ${background}!important;}`
+    );
   },
   /** 黑暗模式 */
   dark: function (darkKey: EThemeDark) {

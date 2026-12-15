@@ -1,4 +1,4 @@
-import { isSafari } from "./browser";
+import { isSafari } from './browser';
 
 /**
  * 模拟鼠标点击

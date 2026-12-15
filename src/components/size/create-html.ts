@@ -1,4 +1,7 @@
-import { createHTMLRange, createHTMLTooltip } from '../../init/init-html/common-html';
+import {
+  createHTMLRange,
+  createHTMLTooltip,
+} from '../../init/init-html/common-html';
 import { dom } from '../../tools';
 import { IOptionItem } from '../../types/common.type';
 
@@ -8,20 +11,26 @@ import { IOptionItem } from '../../types/common.type';
  */
 export const createHTMLSizeSetting = (domMain: HTMLElement) => {
   // 滑动输入条部分 START
-  dom('#CTZ_VERSION_RANGE_ZHIHU', domMain)!.innerHTML = VERSION_RANGE_HAVE_PERCENT.map(
-    (item) =>
-      `<div class="ctz-form-box-item">${
-        `<div>${item.label}${createHTMLTooltip('最小显示宽度为600像素，设置低于此值将按照600像素显示')}</div>` +
-        `<div>${createHTMLRange(item.value, VERSION_MIN_WIDTH, 1500) + createHTMLRange(`${item.value}Percent`, 20, 100, '%')}</div>`
-      }</div>` +
-      `<div class="ctz-form-box-item">${
-        `<div>${item.label}使用百分比设置</div>` + `<div><input class="ctz-i ctz-switch" name="${item.value}IsPercent" type="checkbox" value="on" /></div>`
-      }</div>`
-  ).join('');
+  dom('#CTZ_VERSION_RANGE_ZHIHU', domMain)!.innerHTML =
+    VERSION_RANGE_HAVE_PERCENT.map(
+      (item) =>
+        `<div class="ctz-form-box-item">${
+          `<div>${item.label}${createHTMLTooltip('最小显示宽度为600像素，设置低于此值将按照600像素显示')}</div>` +
+          `<div>${createHTMLRange(item.value, VERSION_MIN_WIDTH, 1500) + createHTMLRange(`${item.value}Percent`, 20, 100, '%')}</div>`
+        }</div>` +
+        `<div class="ctz-form-box-item">${
+          `<div>${item.label}使用百分比设置</div>` +
+          `<div><input class="ctz-i ctz-switch" name="${item.value}IsPercent" type="checkbox" value="on" /></div>`
+        }</div>`,
+    ).join('');
 
-  dom('#CTZ_IMAGE_SIZE_CUSTOM', domMain)!.innerHTML = `<div>回答和文章图片宽度</div>` + createHTMLRange('zoomImageSize', 0, 1000);
-  dom('#CTZ_IMAGE_HEIGHT_CUSTOM', domMain)!.innerHTML = `<div>图片最大高度</div>` + createHTMLRange('zoomImageHeightSize', 0, 1000);
-  dom('#CTZ_LIST_VIDEO_SIZE_CUSTOM', domMain)!.innerHTML = `<div>列表视频回答宽度</div>` + createHTMLRange('zoomListVideoSize', 0, 1000);
+  dom('#CTZ_IMAGE_SIZE_CUSTOM', domMain)!.innerHTML =
+    `<div>回答和文章图片宽度</div>` + createHTMLRange('zoomImageSize', 0, 1000);
+  dom('#CTZ_IMAGE_HEIGHT_CUSTOM', domMain)!.innerHTML =
+    `<div>图片最大高度</div>` + createHTMLRange('zoomImageHeightSize', 0, 1000);
+  dom('#CTZ_LIST_VIDEO_SIZE_CUSTOM', domMain)!.innerHTML =
+    `<div>列表视频回答宽度</div>` +
+    createHTMLRange('zoomListVideoSize', 0, 1000);
   // 滑动输入条部分 END
 
   // 文字大小调节
@@ -33,7 +42,7 @@ export const createHTMLSizeSetting = (domMain: HTMLElement) => {
           `<input type="number" name="${item.value}" class="ctz-i-change" style="width: 100px;margin-right: 8px;" placeholder="例：18" />` +
           `<button class="ctz-button ctz-reset-font-size" name="reset-${item.value}">↺</button>`
         }</div>`
-      }</div>`
+      }</div>`,
   ).join('');
 };
 

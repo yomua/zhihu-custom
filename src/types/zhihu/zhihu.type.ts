@@ -1,4 +1,7 @@
-export type IZhihuDataZaExtraModule = Record<'card', IZhihuDataZaExtraModuleCard>;
+export type IZhihuDataZaExtraModule = Record<
+  'card',
+  IZhihuDataZaExtraModuleCard
+>;
 
 export interface IZhihuDataZaExtraModuleCard {
   has_image?: boolean;

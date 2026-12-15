@@ -7,7 +7,12 @@ const CLASS_REMOVE = 'ctz-remove-not-interested-item';
 export const createHTMLNotInterestedList = async () => {
   let { notInterestedList = [] } = await myStorage.getConfig();
   const boxList = domById(ID_LIST)!;
-  boxList.innerHTML = notInterestedList.map((i) => `<div class="ctz-form-box-item"><span>${i}</span><span class="${CLASS_REMOVE}">✕</span></div>`).join('');
+  boxList.innerHTML = notInterestedList
+    .map(
+      (i) =>
+        `<div class="ctz-form-box-item"><span>${i}</span><span class="${CLASS_REMOVE}">✕</span></div>`,
+    )
+    .join('');
   boxList.onclick = async (event) => {
     const target = event.target as HTMLElement;
     if (target.classList.contains(CLASS_REMOVE)) {

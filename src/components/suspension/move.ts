@@ -100,7 +100,10 @@ export const onMove = (name: string, element: HTMLElement) => {
   // myMove.init(element, configName, name);
   element.onmousedown = async (ev) => {
     // const pfConfig = await myStorage.getConfig();
-    if ((element.querySelector('.lock-icon') as HTMLElement).dataset.lock === 'true') {
+    if (
+      (element.querySelector('.lock-icon') as HTMLElement).dataset.lock ===
+      'true'
+    ) {
       return;
     }
 
@@ -138,7 +141,10 @@ export const onMove = (name: string, element: HTMLElement) => {
       moveTimeout && clearTimeout(moveTimeout);
       moveTimeout = setTimeout(async () => {
         clearTimeout(moveTimeout);
-        await myStorage.updateConfigItem(`${name}Po`, `left: ${evenLeft}px; top: ${evenTop}px;`);
+        await myStorage.updateConfigItem(
+          `${name}Po`,
+          `left: ${evenLeft}px; top: ${evenTop}px;`,
+        );
       }, 500);
     };
 
@@ -208,7 +214,12 @@ export const moveAndOpen = async () => {
   }
 
   /** 确认定位 */
-  const formatPosition = (me: HTMLElement, moveEvent: MouseEvent, prevX: number, prevY: number) => {
+  const formatPosition = (
+    me: HTMLElement,
+    moveEvent: MouseEvent,
+    prevX: number,
+    prevY: number,
+  ) => {
     const realInnerWidth = domById('CTZ_COVER')!.offsetWidth;
     const realInnerHeight = domById('CTZ_COVER')!.offsetHeight;
     const left = moveEvent.clientX - prevX;
@@ -244,7 +255,12 @@ export const moveAndOpen = async () => {
 
     // 按下拖动
     document.onmousemove = (moveEvent) => {
-      const { useTop, useLeft, top, left, bottom, right } = formatPosition(me, moveEvent, dx, dy);
+      const { useTop, useLeft, top, left, bottom, right } = formatPosition(
+        me,
+        moveEvent,
+        dx,
+        dy,
+      );
       me.style.left = useLeft ? `${left}px` : '';
       me.style.right = !useLeft ? `${right}px` : '';
       me.style.top = useTop ? `${top}px` : '';
@@ -254,7 +270,12 @@ export const moveAndOpen = async () => {
 
     // 抬起停止拖动
     document.onmouseup = (eventFinally) => {
-      const { useTop, useLeft, top, left, bottom, right } = formatPosition(me, eventFinally, dx, dy);
+      const { useTop, useLeft, top, left, bottom, right } = formatPosition(
+        me,
+        eventFinally,
+        dx,
+        dy,
+      );
 
       const isUpDown = config.suspensionOpen === ESuspensionOpen.上下;
 

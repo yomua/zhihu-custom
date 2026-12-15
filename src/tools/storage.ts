@@ -28,7 +28,12 @@ const updateRawCache = (name: string, raw: string) => {
   }
 };
 
-const syncRawStorage = async (name: string, raw: string, gmRaw: string, localRaw: string) => {
+const syncRawStorage = async (
+  name: string,
+  raw: string,
+  gmRaw: string,
+  localRaw: string,
+) => {
   if (!raw) return;
   if (localRaw !== raw) {
     localStorage.setItem(name, raw);
@@ -45,7 +50,11 @@ window.addEventListener('storage', (event) => {
 
 /** 使用 localStorage + GM 存储，解决跨域存储配置不同的问题 */
 export const myStorage = {
-  set: async function (name: string, value: Record<string, any>, refreshTimestamp = true) {
+  set: async function (
+    name: string,
+    value: Record<string, any>,
+    refreshTimestamp = true,
+  ) {
     const nextValue = { ...value };
     if (refreshTimestamp || !nextValue.t) {
       nextValue.t = +new Date();
@@ -62,10 +71,20 @@ export const myStorage = {
   },
   get: async function (name: string, force = false) {
     const configLocal = localStorage.getItem(name) || '';
-    if (!force && memoryRawCache[name] !== undefined && memoryRawCache[name] === configLocal) return memoryRawCache[name] as string;
+    if (
+      !force &&
+      memoryRawCache[name] !== undefined &&
+      memoryRawCache[name] === configLocal
+    )
+      return memoryRawCache[name] as string;
 
     const gmValue = await GM.getValue(name);
-    const config = typeof gmValue === 'string' ? gmValue : gmValue ? JSON.stringify(gmValue) : '';
+    const config =
+      typeof gmValue === 'string'
+        ? gmValue
+        : gmValue
+          ? JSON.stringify(gmValue)
+          : '';
     const cParse = parseStorageData(config);
     const cLParse = parseStorageData(configLocal);
     if (!cParse && !cLParse) {
@@ -96,13 +115,20 @@ export const myStorage = {
   },
   getHistory: async function (force = false): Promise<IPfHistory> {
     const nHistory = await myStorage.get('pfHistory', force);
-    if (!force && historyCache && nHistory === historyCacheRaw) return historyCache;
+    if (!force && historyCache && nHistory === historyCacheRaw)
+      return historyCache;
     historyCacheRaw = nHistory || '';
-    historyCache = (parseStorageData(historyCacheRaw) as IPfHistory) || { list: [], view: [] };
+    historyCache = (parseStorageData(historyCacheRaw) as IPfHistory) || {
+      list: [],
+      view: [],
+    };
     return historyCache;
   },
   /** 修改配置中的值 */
-  updateConfigItem: async function (key: string | Record<string, any>, value?: any) {
+  updateConfigItem: async function (
+    key: string | Record<string, any>,
+    value?: any,
+  ) {
     const config = await this.getConfig(true);
     if (typeof key === 'string') {
       config[key] = value;

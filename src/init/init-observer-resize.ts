@@ -12,7 +12,14 @@ import { myCollectionExport } from '../components/print';
 import { changeSizeBeforeResize } from '../components/size';
 import { myListenUserHomeList } from '../components/user-home';
 import { HTML_HOOTS } from '../misc';
-import { dom, domById, myStorage, pathnameHasFn, throttle, windowResize } from '../tools';
+import {
+  dom,
+  domById,
+  myStorage,
+  pathnameHasFn,
+  throttle,
+  windowResize,
+} from '../tools';
 import { initImagePreview } from './init-image-preview';
 
 const FAST_TRIGGER_DELAY = 120;
@@ -64,7 +71,10 @@ function scheduleHeavy() {
   if (heavyTimer) return;
 
   const now = Date.now();
-  const wait = Math.max(HEAVY_TRIGGER_DELAY, HEAVY_MIN_INTERVAL - (now - lastHeavyRunAt));
+  const wait = Math.max(
+    HEAVY_TRIGGER_DELAY,
+    HEAVY_MIN_INTERVAL - (now - lastHeavyRunAt),
+  );
   heavyTimer = setTimeout(() => {
     heavyTimer = undefined;
     runHeavyTasks().catch(() => undefined);
@@ -114,7 +124,8 @@ async function runHeavyTasks() {
 
   isHeavyRunning = true;
   try {
-    const { hiddenSearchBoxTopSearch, globalTitle } = await myStorage.getConfig();
+    const { hiddenSearchBoxTopSearch, globalTitle } =
+      await myStorage.getConfig();
     lastHeavyRunAt = Date.now();
 
     initLinkChanger();
@@ -128,8 +139,14 @@ async function runHeavyTasks() {
       collection: () => myCollectionExport.init(),
     });
     globalTitle !== document.title && changeTitle();
-    const nodeSearchBarInput = dom('.SearchBar-input input') as HTMLInputElement;
-    if (hiddenSearchBoxTopSearch && nodeSearchBarInput && !hasSetSearchPlaceholder) {
+    const nodeSearchBarInput = dom(
+      '.SearchBar-input input',
+    ) as HTMLInputElement;
+    if (
+      hiddenSearchBoxTopSearch &&
+      nodeSearchBarInput &&
+      !hasSetSearchPlaceholder
+    ) {
       nodeSearchBarInput.placeholder = '';
       hasSetSearchPlaceholder = true;
     }

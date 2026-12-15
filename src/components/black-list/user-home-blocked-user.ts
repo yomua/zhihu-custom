@@ -7,9 +7,12 @@ let index = 0;
 /** 用户主页置顶「屏蔽用户」按钮 */
 export const topBlockUser = async () => {
   const { userHomeTopBlockUser } = await myStorage.getConfig();
-  const nodeUserHeaderOperate = dom('.ProfileHeader-contentFooter .MemberButtonGroup');
+  const nodeUserHeaderOperate = dom(
+    '.ProfileHeader-contentFooter .MemberButtonGroup',
+  );
   const nodeFooterOperations = dom('.Profile-footerOperations');
-  if (!nodeUserHeaderOperate || !userHomeTopBlockUser || !nodeFooterOperations) return;
+  if (!nodeUserHeaderOperate || !userHomeTopBlockUser || !nodeFooterOperations)
+    return;
   const isMe = nodeUserHeaderOperate.innerText.includes('编辑个人资料');
   if (isMe) return;
 
@@ -52,7 +55,7 @@ export const topBlockUser = async () => {
   });
 
   if (index === 0) {
-    index++
+    index++;
     setTimeout(topBlockUser, 1000);
   }
 };

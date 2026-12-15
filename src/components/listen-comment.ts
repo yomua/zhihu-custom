@@ -1,6 +1,14 @@
 import { CLASS_ZHIHU_COMMENT_DIALOG } from '../misc';
 import { store } from '../store';
-import { CTZ_HIDDEN_ITEM_CLASS, dom, domA, domC, domP, fnLog, myStorage } from '../tools';
+import {
+  CTZ_HIDDEN_ITEM_CLASS,
+  dom,
+  domA,
+  domC,
+  domP,
+  fnLog,
+  myStorage,
+} from '../tools';
 import {
   addBlockUser,
   changeBlockedUsersBox,
@@ -32,7 +40,10 @@ export const formatCommentAuthors = (data: any[]) => {
         });
       }
 
-      if (replyToAuthor && !commentAuthors.some((i) => i.id === replyToAuthor.id)) {
+      if (
+        replyToAuthor &&
+        !commentAuthors.some((i) => i.id === replyToAuthor.id)
+      ) {
         commentAuthors.push({
           id: replyToAuthor.id,
           name: replyToAuthor.name,
@@ -59,7 +70,8 @@ const commentMarkListen = (event: MouseEvent) => {
 
 /** 监听评论区 */
 export const doListenComment = async () => {
-  const { cancelCommentAutoFocus, clickMarkCloseCommentDialog } = await myStorage.getConfig();
+  const { cancelCommentAutoFocus, clickMarkCloseCommentDialog } =
+    await myStorage.getConfig();
   if (cancelCommentAutoFocus) {
     domA('.notranslate').forEach((item) => {
       // 取消评论输入框的自动聚焦
@@ -69,7 +81,10 @@ export const doListenComment = async () => {
       // .QuestionAnswer-content 从列表点进来时的回答内容
       // .List-item 回答列表内容，搜索列表内容
       // .TopstoryItem 关注、推荐列表内容
-      const parentBox = domP(item, 'class', 'QuestionAnswer-content') || domP(item, 'class', 'List-item') || domP(item, 'class', 'TopstoryItem');
+      const parentBox =
+        domP(item, 'class', 'QuestionAnswer-content') ||
+        domP(item, 'class', 'List-item') ||
+        domP(item, 'class', 'TopstoryItem');
       parentBox && parentBox.focus();
     });
   }
@@ -108,26 +123,50 @@ const buttonListener = () => setTimeout(doListenComment, 500);
 
 const getUserIdFromPeopleLink = (href: string) => {
   try {
-    return new URL(href, location.origin).pathname.replace(/^\/people\//, '').replace(/\/$/, '');
+    return new URL(href, location.origin).pathname
+      .replace(/^\/people\//, '')
+      .replace(/\/$/, '');
   } catch {
-    return href.replace(/[\w\W]+\/people\//, '').replace(/[?#][\w\W]*$/, '').replace(/\/$/, '');
+    return href
+      .replace(/[\w\W]+\/people\//, '')
+      .replace(/[?#][\w\W]*$/, '')
+      .replace(/\/$/, '');
   }
 };
 
-const replaceBlockedCommentContent = (item: HTMLElement, commentBoxClass: string, blockedUser: IBlockedUser, showBlockUserTagType?: boolean) => {
+const replaceBlockedCommentContent = (
+  item: HTMLElement,
+  commentBoxClass: string,
+  blockedUser: IBlockedUser,
+  showBlockUserTagType?: boolean,
+) => {
   const commentBox = item.querySelector(commentBoxClass) as HTMLElement | null;
-  const commentContent = ((commentBox && commentBox.querySelector('.CommentContent')) || item.querySelector('.CommentContent')) as HTMLElement | null;
-  if (!commentContent || commentContent.classList.contains(CLASS_BLOCKED_CONTENT_REPLACEMENT)) return;
-  commentContent.innerHTML = BLOCKED_CONTENT_REPLACEMENT_TEXT + createBlockedUserTagHTML(showBlockUserTagType, blockedUser);
+  const commentContent = ((commentBox &&
+    commentBox.querySelector('.CommentContent')) ||
+    item.querySelector('.CommentContent')) as HTMLElement | null;
+  if (
+    !commentContent ||
+    commentContent.classList.contains(CLASS_BLOCKED_CONTENT_REPLACEMENT)
+  )
+    return;
+  commentContent.innerHTML =
+    BLOCKED_CONTENT_REPLACEMENT_TEXT +
+    createBlockedUserTagHTML(showBlockUserTagType, blockedUser);
   commentContent.classList.add(CLASS_BLOCKED_CONTENT_REPLACEMENT);
   fnLog('已将黑名单用户的评论替换为 ***，' + `${blockedUser.name}`);
 };
 
 /** 处理评论 */
-const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.css-ivj5f8') => {
+const formatComments = async (
+  nodeComments?: HTMLElement,
+  commentBoxClass = '.css-ivj5f8',
+) => {
   if (!nodeComments) return;
   // 评论加载中
-  if (nodeComments.querySelector('.css-1t6pvna') || nodeComments.querySelector('.BounceLoading')) {
+  if (
+    nodeComments.querySelector('.css-1t6pvna') ||
+    nodeComments.querySelector('.BounceLoading')
+  ) {
     setTimeout(() => {
       formatComments(nodeComments, commentBoxClass);
     }, 500);
@@ -135,7 +174,13 @@ const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.cs
   }
   const commentAuthors = store.getCommentAuthors();
   const config = await myStorage.getConfig();
-  const { removeBlockUserComment, replaceBlockUserContentWithStar, showBlockUserComment, showBlockUserCommentTag, showBlockUserTagType } = config;
+  const {
+    removeBlockUserComment,
+    replaceBlockUserContentWithStar,
+    showBlockUserComment,
+    showBlockUserCommentTag,
+    showBlockUserTagType,
+  } = config;
   const comments = nodeComments.children;
   for (let i = 0, len = comments.length; i < len; i++) {
     const item = comments[i] as HTMLElement;
@@ -147,9 +192,15 @@ const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.cs
       continue;
     }
 
-    if (!item.getAttribute(ATTR_ID) || item.classList.contains(CTZ_HIDDEN_ITEM_CLASS)) continue;
+    if (
+      !item.getAttribute(ATTR_ID) ||
+      item.classList.contains(CTZ_HIDDEN_ITEM_CLASS)
+    )
+      continue;
 
-    const itemUserBox = item.querySelector(`${commentBoxClass} .css-1bklfe6 .css-swj9d4`) as HTMLElement;
+    const itemUserBox = item.querySelector(
+      `${commentBoxClass} .css-1bklfe6 .css-swj9d4`,
+    ) as HTMLElement;
     if (!itemUserBox) continue;
     /** 获取当前评论的用户信息，可能有两条的情况（回复评论） */
     const itemCommentUsers = itemUserBox.querySelectorAll('.css-1tww9qq');
@@ -159,7 +210,9 @@ const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.cs
 
     itemCommentUsers.forEach(async (userOne, index) => {
       if (isHidden) return;
-      const userLink = userOne.querySelector('.css-1gomreu a') as HTMLAnchorElement;
+      const userLink = userOne.querySelector(
+        '.css-1gomreu a',
+      ) as HTMLAnchorElement;
       if (!userLink) return;
       const userId = getUserIdFromPeopleLink(userLink.href);
       /** 匹配在黑名单的位置 */
@@ -187,7 +240,13 @@ const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.cs
 
       const nBox = domC('div', {
         className: CLASS_BLOCK_USER_BOX,
-        innerHTML: changeBlockedUsersBox(isBlocked, showBlockUserComment, showBlockUserCommentTag, showBlockUserTagType, findUser),
+        innerHTML: changeBlockedUsersBox(
+          isBlocked,
+          showBlockUserComment,
+          showBlockUserCommentTag,
+          showBlockUserTagType,
+          findUser,
+        ),
       });
       let currentBlockedSource = blockedUserInfo?.listType;
       let currentBlockedUser = findUser;
@@ -197,13 +256,21 @@ const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.cs
         // 解除屏蔽
         if (target.classList.contains(CLASS_BTN_REMOVE_BLOCKED)) {
           if (currentBlockedSource === BLOCKED_USER_LIST_TYPE.local) {
-            await removeItemAfterBlock(commentUserInfo, BLOCKED_USER_LIST_TYPE.local);
+            await removeItemAfterBlock(
+              commentUserInfo,
+              BLOCKED_USER_LIST_TYPE.local,
+            );
           } else {
             await removeBlockUser(commentUserInfo);
           }
           currentBlockedSource = undefined;
           currentBlockedUser = undefined;
-          me.innerHTML = changeBlockedUsersBox(false, showBlockUserComment, showBlockUserCommentTag, showBlockUserTagType);
+          me.innerHTML = changeBlockedUsersBox(
+            false,
+            showBlockUserComment,
+            showBlockUserCommentTag,
+            showBlockUserTagType,
+          );
           return;
         }
         // 添加屏蔽
@@ -212,7 +279,13 @@ const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.cs
           if (!listType) return;
           currentBlockedSource = listType;
           currentBlockedUser = commentUserInfo;
-          me.innerHTML = changeBlockedUsersBox(true, showBlockUserComment, showBlockUserCommentTag, showBlockUserTagType, currentBlockedUser);
+          me.innerHTML = changeBlockedUsersBox(
+            true,
+            showBlockUserComment,
+            showBlockUserCommentTag,
+            showBlockUserTagType,
+            currentBlockedUser,
+          );
           return;
         }
       };
@@ -225,7 +298,12 @@ const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.cs
       continue;
     }
     if (blockedUserToReplace) {
-      replaceBlockedCommentContent(item, commentBoxClass, blockedUserToReplace, showBlockUserTagType);
+      replaceBlockedCommentContent(
+        item,
+        commentBoxClass,
+        blockedUserToReplace,
+        showBlockUserTagType,
+      );
     }
 
     // item.querySelectorAll('.comment_img img').forEach((itemImage) => {
@@ -274,6 +352,8 @@ const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.cs
 
 /** 关闭知乎评论弹窗 */
 export const closeCommentDialog = () => {
-  const button = dom(`.${CLASS_ZHIHU_COMMENT_DIALOG} button[aria-label="关闭"]`);
+  const button = dom(
+    `.${CLASS_ZHIHU_COMMENT_DIALOG} button[aria-label="关闭"]`,
+  );
   button && button.click();
 };

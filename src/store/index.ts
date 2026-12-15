@@ -1,7 +1,12 @@
 import { IBlockedUser } from '../components/black-list';
 import { EVideoInAnswerArticle } from '../components/select';
 import { myStorage } from '../tools';
-import { IJsInitialData, IZhihuAnswerTarget, IZhihuRecommendItem, IZhihuUserInfo } from '../types/zhihu';
+import {
+  IJsInitialData,
+  IZhihuAnswerTarget,
+  IZhihuRecommendItem,
+  IZhihuUserInfo,
+} from '../types/zhihu';
 
 /** 回答需要移除的ID和移除信息 */
 interface IRecommendRemoved {
@@ -69,7 +74,8 @@ class Store {
   }
 
   async findRemoveRecommends(recommends: IZhihuRecommendItem[]) {
-    const { removeAnonymousQuestion, removeFromYanxuan, videoInAnswerArticle } = await myStorage.getConfig();
+    const { removeAnonymousQuestion, removeFromYanxuan, videoInAnswerArticle } =
+      await myStorage.getConfig();
     for (const item of recommends) {
       const target = item.target;
       if (!target) continue;
@@ -79,11 +85,20 @@ class Store {
         message = '选自盐选专栏的回答';
       }
       // 匿名用于的提问
-      if (removeAnonymousQuestion && target.question && target.question.author && !target.question.author.id) {
+      if (
+        removeAnonymousQuestion &&
+        target.question &&
+        target.question.author &&
+        !target.question.author.id
+      ) {
         message = '匿名用户的提问';
       }
 
-      if (videoInAnswerArticle === EVideoInAnswerArticle.隐藏视频 && target.attachment && target.attachment.video) {
+      if (
+        videoInAnswerArticle === EVideoInAnswerArticle.隐藏视频 &&
+        target.attachment &&
+        target.attachment.video
+      ) {
         message = '已删除一条视频回答';
       }
 
@@ -130,14 +145,19 @@ class Store {
   }
 
   async findRemoveAnswers(answers: IZhihuAnswerTarget[]) {
-    const { removeFromYanxuan, videoInAnswerArticle } = await myStorage.getConfig();
+    const { removeFromYanxuan, videoInAnswerArticle } =
+      await myStorage.getConfig();
     for (const item of answers) {
       let message = '';
       if (removeFromYanxuan && item.answerType === 'paid' && item.labelInfo) {
         message = '已删除一条选自盐选专栏的回答';
       }
 
-      if (videoInAnswerArticle === EVideoInAnswerArticle.隐藏视频 && item.attachment && item.attachment.video) {
+      if (
+        videoInAnswerArticle === EVideoInAnswerArticle.隐藏视频 &&
+        item.attachment &&
+        item.attachment.video
+      ) {
         message = '已删除一条视频回答';
       }
 
@@ -168,7 +188,9 @@ class Store {
         this.removeRecommendMap.delete(key);
       }
     }
-    this.removeRecommends = Array.from(this.removeRecommendMap.entries()).map(([id, message]) => ({ id, message }));
+    this.removeRecommends = Array.from(this.removeRecommendMap.entries()).map(
+      ([id, message]) => ({ id, message }),
+    );
   }
 
   syncRemoveAnswers() {
@@ -181,7 +203,9 @@ class Store {
         this.removeAnswerMap.delete(key);
       }
     }
-    this.removeAnswers = Array.from(this.removeAnswerMap.entries()).map(([id, message]) => ({ id, message }));
+    this.removeAnswers = Array.from(this.removeAnswerMap.entries()).map(
+      ([id, message]) => ({ id, message }),
+    );
   }
 }
 

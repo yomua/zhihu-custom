@@ -17,7 +17,9 @@ const initZhidaClickListener = () => {
       const target = event.target;
       if (!(target instanceof Element)) return;
 
-      const domItem = target.closest(`a.RichContent-EntityWord.${CLASS_ZHIDA_REPLACED}`) as HTMLAnchorElement | null;
+      const domItem = target.closest(
+        `a.RichContent-EntityWord.${CLASS_ZHIDA_REPLACED}`,
+      ) as HTMLAnchorElement | null;
       if (!domItem) return;
 
       event.stopPropagation();
@@ -36,21 +38,29 @@ const initZhidaClickListener = () => {
       }
 
       event.preventDefault();
-      const needOpenInNewTab = linkTarget === '_blank' || event.metaKey || event.ctrlKey || event.shiftKey;
+      const needOpenInNewTab =
+        linkTarget === '_blank' ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey;
       if (needOpenInNewTab) {
         window.open(href, '_blank', 'noopener,noreferrer');
         return;
       }
       location.href = href;
     },
-    true
+    true,
   );
 };
 
 /** 替换知乎直达为搜索 */
-export const fnReplaceZhidaToSearch = async (domFind: HTMLElement = document.body, index = 0) => {
+export const fnReplaceZhidaToSearch = async (
+  domFind: HTMLElement = document.body,
+  index = 0,
+) => {
   if (index === 5) return;
-  const { replaceZhidaToSearch = EReplaceZhidaToSearch.不替换 } = await myStorage.getConfig();
+  const { replaceZhidaToSearch = EReplaceZhidaToSearch.不替换 } =
+    await myStorage.getConfig();
   if (replaceZhidaToSearch === EReplaceZhidaToSearch.不替换) return;
   initZhidaClickListener();
 
@@ -82,9 +92,12 @@ export const fnReplaceZhidaToSearch = async (domFind: HTMLElement = document.bod
     }
 
     const prevTextContent = domItem.textContent || '';
-    domItem.innerHTML = prevTextContent + '<span style="transform: rotate(-45deg);display: inline-block;">⚲</span>';
+    domItem.innerHTML =
+      prevTextContent +
+      '<span style="transform: rotate(-45deg);display: inline-block;">⚲</span>';
     domItem.rel = 'noopener noreferrer';
-    domItem.href = SEARCH_PATH[replaceZhidaToSearch] + encodeURIComponent(prevTextContent);
+    domItem.href =
+      SEARCH_PATH[replaceZhidaToSearch] + encodeURIComponent(prevTextContent);
   }
 };
 

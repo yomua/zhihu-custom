@@ -1,5 +1,5 @@
-import { CLASS_LISTENED } from "../../misc";
-import { dom, domA, fnLog, myStorage } from "../../tools";
+import { CLASS_LISTENED } from '../../misc';
+import { dom, domA, fnLog, myStorage } from '../../tools';
 
 /** 高性能模式处理推荐列表 */
 export const recommendHighPerformance = async () => {

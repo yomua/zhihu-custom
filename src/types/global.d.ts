@@ -8,7 +8,11 @@ declare const GM: {
 //   [key: string]: any;
 // };
 declare const GM_info: ScriptGetInfo;
-declare const GM_registerMenuCommand: (menuName: string, callback?: () => void, options?: Record<string, any>) => void;
+declare const GM_registerMenuCommand: (
+  menuName: string,
+  callback?: () => void,
+  options?: Record<string, any>,
+) => void;
 
 type ScriptGetInfo = {
   downloadMode: string;
@@ -97,7 +101,13 @@ type Resource = {
 };
 
 type WebRequestRule = {
-  selector: { include?: string | string[]; match?: string | string[]; exclude?: string | string[] } | string;
+  selector:
+    | {
+        include?: string | string[];
+        match?: string | string[];
+        exclude?: string | string[];
+      }
+    | string;
   action:
     | string
     | {
@@ -112,5 +122,5 @@ type WebRequestRule = {
       };
 };
 
-declare module '*.js'
+declare module '*.js';
 declare const unsafeWindow: Window;

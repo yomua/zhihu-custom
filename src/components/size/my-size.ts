@@ -1,7 +1,18 @@
 import { CLASS_ZHIHU_COMMENT_DIALOG } from '../../misc';
 import { domById, fnAppendStyle, fnReturnStr, myStorage } from '../../tools';
-import { EThemeDark, EThemeLight, isDark, THEME_CONFIG_DARK, THEME_CONFIG_LIGHT } from '../background';
-import { ELinkShopping, EZoomImageHeight, EZoomImageType, EZoomListVideoType } from '../select';
+import {
+  EThemeDark,
+  EThemeLight,
+  isDark,
+  THEME_CONFIG_DARK,
+  THEME_CONFIG_LIGHT,
+} from '../background';
+import {
+  ELinkShopping,
+  EZoomImageHeight,
+  EZoomImageType,
+  EZoomListVideoType,
+} from '../select';
 import { VERSION_MIN_WIDTH } from './create-html';
 
 /** 修改版心的 css */
@@ -16,11 +27,16 @@ export const mySize = {
   initAfterLoad: async function () {
     const pfConfig = await myStorage.getConfig();
     // 自定义图片尺寸大小 range 显隐
-    domById('CTZ_IMAGE_SIZE_CUSTOM')!.style.display = pfConfig.zoomImageType === EZoomImageType.自定义尺寸 ? 'flex' : 'none';
+    domById('CTZ_IMAGE_SIZE_CUSTOM')!.style.display =
+      pfConfig.zoomImageType === EZoomImageType.自定义尺寸 ? 'flex' : 'none';
     // 自定义图片尺寸高度限制
-    domById('CTZ_IMAGE_HEIGHT_CUSTOM')!.style.display = pfConfig.zoomImageHeight === EZoomImageHeight.开启 ? 'flex' : 'none';
+    domById('CTZ_IMAGE_HEIGHT_CUSTOM')!.style.display =
+      pfConfig.zoomImageHeight === EZoomImageHeight.开启 ? 'flex' : 'none';
     // 自定义列表视频回答内容 range 显隐
-    domById('CTZ_LIST_VIDEO_SIZE_CUSTOM')!.style.display = pfConfig.zoomListVideoType === EZoomListVideoType.自定义尺寸 ? 'flex' : 'none';
+    domById('CTZ_LIST_VIDEO_SIZE_CUSTOM')!.style.display =
+      pfConfig.zoomListVideoType === EZoomListVideoType.自定义尺寸
+        ? 'flex'
+        : 'none';
   },
   content: async function () {
     const config = await myStorage.getConfig();
@@ -60,7 +76,10 @@ export const mySize = {
     const dark = await isDark();
 
     /** 格式化百分比宽度设置 */
-    const formatVersionPercentSize = (name: string) => (!config[`${name}IsPercent`] ? `${config[name] || '1000'}px` : `${config[`${name}Percent`] || '70'}vw`);
+    const formatVersionPercentSize = (name: string) =>
+      !config[`${name}IsPercent`]
+        ? `${config[name] || '1000'}px`
+        : `${config[`${name}Percent`] || '70'}vw`;
 
     const versionSizeHome = formatVersionPercentSize('versionHome');
     const versionSizeAnswer = formatVersionPercentSize('versionAnswer');
@@ -69,8 +88,10 @@ export const mySize = {
     const versionSizeCollection = formatVersionPercentSize('versionCollection');
 
     const NAME_HOME = '.Topstory-mainColumn,.SearchMain';
-    const NAME_ANSWER = '.QuestionPage,.QuestionHeader-footer-inner,.QuestionHeader-content .QuestionHeader-content,.QuestionPage>div';
-    const NAME_ARTICLE = '.Post-NormalSub>div,.zhuanlan .Post-Row-Content,.zhuanlan .css-pi1fiy';
+    const NAME_ANSWER =
+      '.QuestionPage,.QuestionHeader-footer-inner,.QuestionHeader-content .QuestionHeader-content,.QuestionPage>div';
+    const NAME_ARTICLE =
+      '.Post-NormalSub>div,.zhuanlan .Post-Row-Content,.zhuanlan .css-pi1fiy';
     //.Post-NormalMain .Post-Header， ,.Post-NormalMain>div 旧的专栏 ,.zhuanlan .css-1xy3kyp ,.zhuanlan .css-1voxft1 ,.zhuanlan .css-9w3zhd,.zhuanlan .css-15k5nix,.zhuanlan .css-1byd3cx
     const NAME_USER_HOME = '#ProfileHeader,[itemprop="people"] .Profile-main';
     const NAME_COLLECTION = '.CollectionsDetailPage';
@@ -84,7 +105,9 @@ export const mySize = {
       // 文章页面内容宽度
       `${NAME_ARTICLE}{width: ${versionSizeArticle}!important;}` +
       `.zhuanlan .Post-SideActions{right: ${
-        !versionArticleIsPercent ? `calc(50vw - ${+(versionArticle || '1000') / 2 + 150}px)` : `calc(50vw - ${+(versionArticlePercent || '70') / 2}vw + 150px)`
+        !versionArticleIsPercent
+          ? `calc(50vw - ${+(versionArticle || '1000') / 2 + 150}px)`
+          : `calc(50vw - ${+(versionArticlePercent || '70') / 2}vw + 150px)`
       }}` +
       // 用户主页宽度
       `${NAME_USER_HOME}{width: ${versionSizeUserHome}!important;}` +
@@ -98,21 +121,38 @@ export const mySize = {
       fnReturnStr(
         `.Topstory-body .${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeHome}!important;max-width:100vw;}` +
           `.PostIndex-body .${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeArticle}!important;max-width:100vw;}` +
-          fnReturnStr(`.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeAnswer}!important;max-width:100vw;}`, location.pathname.includes('question')) +
-          fnReturnStr(`.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeCollection}!important;max-width:100vw;}`, location.pathname.includes('collection')) +
-          fnReturnStr(`.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeUserHome}!important;max-width:100vw;}`, location.pathname.includes('people')),
-        commitModalSizeSameVersion
+          fnReturnStr(
+            `.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeAnswer}!important;max-width:100vw;}`,
+            location.pathname.includes('question'),
+          ) +
+          fnReturnStr(
+            `.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeCollection}!important;max-width:100vw;}`,
+            location.pathname.includes('collection'),
+          ) +
+          fnReturnStr(
+            `.${CLASS_ZHIHU_COMMENT_DIALOG}{width: ${versionSizeUserHome}!important;max-width:100vw;}`,
+            location.pathname.includes('people'),
+          ),
+        commitModalSizeSameVersion,
       );
 
     /** 图片尺寸修改 */
-    const xxxHiddenListArticleTopImg = zoomImageHeight === EZoomImageHeight.开启 || zoomImageType === EZoomImageType.自定义尺寸 ? '.ContentItem .css-75aco3{display: none;}' : '';
+    const xxxHiddenListArticleTopImg =
+      zoomImageHeight === EZoomImageHeight.开启 ||
+      zoomImageType === EZoomImageType.自定义尺寸
+        ? '.ContentItem .css-75aco3{display: none;}'
+        : '';
 
     const xxxImage =
       `img.lazy,img.origin_image,.GifPlayer img,.ArticleItem-image,.ztext figure .content_image,.ztext figure .origin_image,.TitleImage{${
         // 高度控制优先
-        (zoomImageHeight === EZoomImageHeight.开启 ? `max-height: ${zoomImageHeightSize}px!important;width: auto!important;` : '') ||
+        (zoomImageHeight === EZoomImageHeight.开启
+          ? `max-height: ${zoomImageHeightSize}px!important;width: auto!important;`
+          : '') ||
         // 宽度控制在后
-        (zoomImageType === EZoomImageType.自定义尺寸 ? `width: ${zoomImageSize}px!important;cursor: zoom-in!important;max-width: 100%!important;` : '')
+        (zoomImageType === EZoomImageType.自定义尺寸
+          ? `width: ${zoomImageSize}px!important;cursor: zoom-in!important;max-width: 100%!important;`
+          : '')
       }}` + xxxHiddenListArticleTopImg;
 
     /** 列表视频回答内容尺寸修改 */
@@ -121,7 +161,7 @@ export const mySize = {
     /** 列表更多按钮移动至题目右侧 */
     const xxxListMore = fnReturnStr(
       `.Topstory-container .ContentItem-actions .ShareMenu ~ div.ContentItem-action{visibility: visible!important;position: absolute;top: 20px;right: 10px;}`,
-      fixedListItemMore
+      fixedListItemMore,
     );
 
     /** 内容标题添加类别显示 */
@@ -129,16 +169,19 @@ export const mySize = {
       fnReturnStr(
         `.AnswerItem .ContentItem-title::before{content:'「问答」';color:#ec7259;font-size:14px;}` +
           `.TopstoryQuestionAskItem .ContentItem-title::before{content:'「提问」';font-size:14px;color:#533b77}`,
-        listTitleTagQuestion
+        listTitleTagQuestion,
       ) +
-      fnReturnStr(`.ArticleItem .ContentItem-title::before{content:'「文章」';font-size:14px;color:#00965e}`, listTitleTagArticle) +
+      fnReturnStr(
+        `.ArticleItem .ContentItem-title::before{content:'「文章」';font-size:14px;color:#00965e}`,
+        listTitleTagArticle,
+      ) +
       fnReturnStr(
         `.ZvideoItem .ContentItem-title::before{content:'「视频」';font-size:14px;color:#12c2e9}.ZVideoItem .ContentItem-title::before{content:'「视频」';font-size:14px;color:#12c2e9}`,
-        listTitleTagVideo
+        listTitleTagVideo,
       ) +
       fnReturnStr(
         `.TopstoryItem .PinItem::before{content:'「想法」';font-size:14px;color:#9c27b0;margin-right:6px;font-weight:normal;display:inline;}.PinItem>.ContentItem-title{margin-top:4px;}`,
-        listTitleTagPin
+        listTitleTagPin,
       );
 
     /** 首页问题列表切换模块悬浮 */
@@ -148,7 +191,9 @@ export const mySize = {
         `.Topstory-container .TopstoryTabs>a{font-size:0 !important;border-radius:50%}` +
         `.Topstory-container .TopstoryTabs>a::after` +
         `{font-size:16px !important;display:inline-block;padding:6px 8px;margin-bottom:4px;border:1px solid #999999;color:#999999;background: ${
-          dark ? THEME_CONFIG_DARK[themeDark].background : THEME_CONFIG_LIGHT[themeLight].background || 'transparent'
+          dark
+            ? THEME_CONFIG_DARK[themeDark].background
+            : THEME_CONFIG_LIGHT[themeLight].background || 'transparent'
         };}` +
         `.Topstory-container .TopstoryTabs>a.TopstoryTabs-link {margin:0!important}` +
         `.Topstory-container .TopstoryTabs>a.TopstoryTabs-link.is-active::after{color:#0066ff!important;border-color:#0066ff!important;}` +
@@ -157,7 +202,7 @@ export const mySize = {
         `.Topstory [aria-controls='Topstory-hot']::after{content:'热';}` +
         `.Topstory [aria-controls="Topstory-zvideo"]::after{content:'视';border-bottom-left-radius:4px;border-bottom-right-radius:4px}` +
         `.Topstory-tabs{border-color: transparent!important;}`,
-      suspensionHomeTab
+      suspensionHomeTab,
     );
 
     /** 顶部三大块悬浮 */
@@ -166,7 +211,9 @@ export const mySize = {
       `.position-suspensionUser{${suspensionUserPo}}` +
       `.position-suspensionSearch{${suspensionSearchPo}}` +
       `.position-suspensionFind .Tabs-link{border:1px solid #999999;color:#999999;background: ${
-        dark ? THEME_CONFIG_DARK[themeDark].background : THEME_CONFIG_LIGHT[themeLight].background || 'transparent'
+        dark
+          ? THEME_CONFIG_DARK[themeDark].background
+          : THEME_CONFIG_LIGHT[themeLight].background || 'transparent'
       };}` +
       `.position-suspensionFind .Tabs-link.is-active{color:#0066ff!important;border-color:#0066ff!important;}` +
       '.position-suspensionUser .css-1m60na {display: none;}.position-suspensionUser .css-1n0eufo{margin-right: 0;}';
@@ -211,10 +258,12 @@ export const mySize = {
         '{content: "购物链接："}' +
         //
         '.MCNLinkCard-title{color: #fd8d55!important;}',
-      [ELinkShopping.隐藏]: 'a.MCNLinkCard,.RichText-ADLinkCardContainer,.ecommerce-ad-commodity-box,.ecommerce-ad-box,.RichText-MCNLinkCardContainer{display: none!important;}',
+      [ELinkShopping.隐藏]:
+        'a.MCNLinkCard,.RichText-ADLinkCardContainer,.ecommerce-ad-commodity-box,.ecommerce-ad-box,.RichText-MCNLinkCardContainer{display: none!important;}',
     };
 
-    const xxxShoppingLink = cssShoppingLinkObj[linkShopping || ELinkShopping.默认];
+    const xxxShoppingLink =
+      cssShoppingLinkObj[linkShopping || ELinkShopping.默认];
 
     /** 调整文字大小 */
     const xxxFontSize =
@@ -223,21 +272,51 @@ export const mySize = {
         `.Topstory-body .RichContent-inner,.Topstory-body .ctz-list-item-time,.Topstory-body .CommentContent` +
           `,.SearchResult-Card .RichContent-inner,.SearchResult-Card .CommentContent,.HotItem-excerpt--multiLine` +
           `{font-size: ${fontSizeForList}px!important;}`,
-        !!fontSizeForList
+        !!fontSizeForList,
       ) +
       // 回答文字大小
-      fnReturnStr(`.QuestionPage .RichContent-inner,.QuestionPage .ctz-list-item-time,.QuestionPage .CommentContent{font-size: ${fontSizeForAnswer}px}`, !!fontSizeForAnswer) +
+      fnReturnStr(
+        `.QuestionPage .RichContent-inner,.QuestionPage .ctz-list-item-time,.QuestionPage .CommentContent{font-size: ${fontSizeForAnswer}px}`,
+        !!fontSizeForAnswer,
+      ) +
       // 文章文字大小
-      fnReturnStr(`.zhuanlan .Post-RichTextContainer,.zhuanlan .ctz-article-create-time,.zhuanlan .CommentContent{font-size: ${fontSizeForArticle}px}`, !!fontSizeForArticle) +
+      fnReturnStr(
+        `.zhuanlan .Post-RichTextContainer,.zhuanlan .ctz-article-create-time,.zhuanlan .CommentContent{font-size: ${fontSizeForArticle}px}`,
+        !!fontSizeForArticle,
+      ) +
       // 文章标题文字大小
-      fnReturnStr(`.zhuanlan .Post-Main .Post-Title{font-size: ${fontSizeForArticleTitle}px;}`, !!fontSizeForArticleTitle) +
+      fnReturnStr(
+        `.zhuanlan .Post-Main .Post-Title{font-size: ${fontSizeForArticleTitle}px;}`,
+        !!fontSizeForArticleTitle,
+      ) +
       // 列表标题文字大小
-      fnReturnStr(`.ContentItem-title,.HotItem-title{font-size: ${fontSizeForListTitle}px!important;}`, !!fontSizeForListTitle) +
+      fnReturnStr(
+        `.ContentItem-title,.HotItem-title{font-size: ${fontSizeForListTitle}px!important;}`,
+        !!fontSizeForListTitle,
+      ) +
       // 回答标题文字大小
-      fnReturnStr(`.QuestionHeader-title{font-size: ${fontSizeForAnswerTitle}px!important;}`, !!fontSizeForAnswerTitle) +
+      fnReturnStr(
+        `.QuestionHeader-title{font-size: ${fontSizeForAnswerTitle}px!important;}`,
+        !!fontSizeForAnswerTitle,
+      ) +
       // 行高
-      fnReturnStr(`p {line-height: ${contentLineHeight}px;}`, !!contentLineHeight);
+      fnReturnStr(
+        `p {line-height: ${contentLineHeight}px;}`,
+        !!contentLineHeight,
+      );
 
-    return xxxFontSize + xxxHighlight + xxxImage + xxxListMore + xxxShoppingLink + xxxShoppingLink + xxxSusHeader + xxxSusHomeTab + xxxTitleTag + xxxVideo + xxxWidth;
+    return (
+      xxxFontSize +
+      xxxHighlight +
+      xxxImage +
+      xxxListMore +
+      xxxShoppingLink +
+      xxxShoppingLink +
+      xxxSusHeader +
+      xxxSusHomeTab +
+      xxxTitleTag +
+      xxxVideo +
+      xxxWidth
+    );
   },
 };

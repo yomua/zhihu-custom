@@ -359,7 +359,8 @@ export interface IConfigSuspension {
 }
 
 /** 配置参数 */
-export interface IPfConfig extends IConfigHidden, IConfigFilter, IConfigSuspension, IConfigBlackList {
+export interface IPfConfig
+  extends IConfigHidden, IConfigFilter, IConfigSuspension, IConfigBlackList {
   [key: string]: any;
   /** 是否开启接口拦截，默认开启 */
   fetchInterceptStatus?: boolean;

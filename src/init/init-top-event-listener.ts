@@ -4,7 +4,11 @@ import { addNotInterestedItem } from '../components/not-interested';
 import { printAnswer, printArticle } from '../components/print';
 import { EVideoInAnswerArticle } from '../components/select';
 import { updateItemTime } from '../components/time';
-import { CLASS_VIDEO_ONE, CLASS_VIDEO_TWO_BOX, initVideoDownload } from '../components/video';
+import {
+  CLASS_VIDEO_ONE,
+  CLASS_VIDEO_TWO_BOX,
+  initVideoDownload,
+} from '../components/video';
 import { updateTopVote } from '../components/vote';
 import { fnReplaceZhidaToSearch } from '../components/zhida-to-search';
 import { CLASS_NOT_INTERESTED, CLASS_TO_QUESTION } from '../misc';
@@ -13,13 +17,20 @@ import { doFetchNotInterested, dom, domP, myStorage } from '../tools';
 const CLASS_VIDEO_ONE_NAME = CLASS_VIDEO_ONE.replace('.', '');
 const CLASS_VIDEO_TWO_BOX_NAME = CLASS_VIDEO_TWO_BOX.replace('.', '');
 const CONTENT_CONFIG_TTL = 1500;
-let contentConfigCache: Awaited<ReturnType<typeof myStorage.getConfig>> | undefined = undefined;
+let contentConfigCache:
+  Awaited<ReturnType<typeof myStorage.getConfig>> | undefined = undefined;
 let contentConfigAt = 0;
-let contentConfigPromise: Promise<Awaited<ReturnType<typeof myStorage.getConfig>>> | undefined = undefined;
+let contentConfigPromise:
+  Promise<Awaited<ReturnType<typeof myStorage.getConfig>>> | undefined =
+  undefined;
 
 const getContentConfig = async (force = false) => {
   const now = Date.now();
-  if (!force && contentConfigCache && now - contentConfigAt < CONTENT_CONFIG_TTL) {
+  if (
+    !force &&
+    contentConfigCache &&
+    now - contentConfigAt < CONTENT_CONFIG_TTL
+  ) {
     return contentConfigCache;
   }
   if (contentConfigPromise) {
@@ -49,7 +60,10 @@ export const initRootEvent = async () => {
     const target = event.target as HTMLElement;
     if (videoInAnswerArticle === EVideoInAnswerArticle.修改为链接) {
       // 回答内容中的视频回答替换为视频链接
-      if (target.classList.contains(CLASS_VIDEO_ONE_NAME) || target.classList.contains(CLASS_VIDEO_TWO_BOX_NAME)) {
+      if (
+        target.classList.contains(CLASS_VIDEO_ONE_NAME) ||
+        target.classList.contains(CLASS_VIDEO_TWO_BOX_NAME)
+      ) {
         const domVideo = target.querySelector('video');
         const videoSrc = domVideo ? domVideo.src : '';
         if (!videoSrc) return;
@@ -65,7 +79,10 @@ export const initRootEvent = async () => {
     }
 
     // 点击外置「不感兴趣」按钮
-    if (target.classList.contains(CLASS_NOT_INTERESTED) && fetchInterceptStatus) {
+    if (
+      target.classList.contains(CLASS_NOT_INTERESTED) &&
+      fetchInterceptStatus
+    ) {
       // @ts-ignore 自添加属性
       const { id, type, title } = target._params;
       doFetchNotInterested({ id, type });
@@ -81,13 +98,20 @@ export const initRootEvent = async () => {
 
 /** 点击阅读全文后的操作 */
 export const doReadMore = (currentDom: HTMLElement) => {
-  const contentItem = currentDom.classList.contains('ContentItem') ? currentDom : currentDom.querySelector('.ContentItem') || domP(currentDom, 'class', 'ContentItem');
+  const contentItem = currentDom.classList.contains('ContentItem')
+    ? currentDom
+    : currentDom.querySelector('.ContentItem') ||
+      domP(currentDom, 'class', 'ContentItem');
   if (!contentItem) return;
   // 展开
   let pageType: IPageType | undefined = undefined;
 
   const domPByClass = (name: string) => domP(currentDom, 'class', name);
-  (domPByClass('Topstory-recommend') || domPByClass('Topstory-follow') || domPByClass('zhuanlan .css-1voxft1') || domPByClass('SearchMain')) && (pageType = 'LIST');
+  (domPByClass('Topstory-recommend') ||
+    domPByClass('Topstory-follow') ||
+    domPByClass('zhuanlan .css-1voxft1') ||
+    domPByClass('SearchMain')) &&
+    (pageType = 'LIST');
   domPByClass('QuestionPage') && (pageType = 'QUESTION');
   domPByClass('Profile-main') && (pageType = 'USER_HOME');
   doContentItem(pageType, contentItem as HTMLElement, true);
@@ -103,11 +127,21 @@ type IPageType = 'LIST' | 'QUESTION' | 'USER_HOME';
  * @param contentItem ContentItem
  * @param needTimeout 是否需要延时500ms执行
  */
-export const doContentItem = async (pageType?: IPageType, contentItem?: HTMLElement, needTimeout = false) => {
+export const doContentItem = async (
+  pageType?: IPageType,
+  contentItem?: HTMLElement,
+  needTimeout = false,
+) => {
   if (!contentItem || !pageType) return;
   const config = await getContentConfig();
   if (!config) return;
-  const { topExportContent, fetchInterceptStatus, listItemCreatedAndModifiedTime, answerItemCreatedAndModifiedTime, userHomeContentTimeTop } = config;
+  const {
+    topExportContent,
+    fetchInterceptStatus,
+    listItemCreatedAndModifiedTime,
+    answerItemCreatedAndModifiedTime,
+    userHomeContentTimeTop,
+  } = config;
   const doFun = () => {
     const doByPageType: Record<IPageType, Function> = {
       LIST: () => {

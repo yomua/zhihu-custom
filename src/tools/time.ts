@@ -4,7 +4,11 @@
  * @param f 时间格式
  * @param showTimeFromNow 是否显示距离当前时间
  */
-export const formatTime = (t: string | number, f = 'YYYY-MM-DD HH:mm:ss', showTimeFromNow = false): string => {
+export const formatTime = (
+  t: string | number,
+  f = 'YYYY-MM-DD HH:mm:ss',
+  showTimeFromNow = false,
+): string => {
   if (!t) return '';
   const d = new Date(t);
   const year = d.getFullYear();
@@ -13,7 +17,8 @@ export const formatTime = (t: string | number, f = 'YYYY-MM-DD HH:mm:ss', showTi
   const hour = d.getHours();
   const min = d.getMinutes();
   const sec = d.getSeconds();
-  const preArr = (num: number) => (String(num).length !== 2 ? '0' + String(num) : String(num));
+  const preArr = (num: number) =>
+    String(num).length !== 2 ? '0' + String(num) : String(num);
 
   const strDate = f
     .replace(/YYYY/g, String(year))

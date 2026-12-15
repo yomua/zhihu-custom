@@ -5,7 +5,10 @@ import { changeTitle } from './change';
 /** 点击确认修改网页标题按钮 */
 export const buttonConfirmPageTitle = async () => {
   const nodeTitle = dom('[name="globalTitle"]') as HTMLInputElement;
-  await myStorage.updateConfigItem('globalTitle', nodeTitle ? nodeTitle.value : '');
+  await myStorage.updateConfigItem(
+    'globalTitle',
+    nodeTitle ? nodeTitle.value : '',
+  );
   changeTitle();
   message('网页标题修改成功');
 };

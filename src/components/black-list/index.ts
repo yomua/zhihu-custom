@@ -6,4 +6,3 @@ export * from './operate';
 export * from './types';
 export * from './update';
 export * from './user-home-blocked-user';
-

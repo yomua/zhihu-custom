@@ -9,11 +9,16 @@ export const myRecommendClosePosition = {
     if (!currentItem.querySelector('.is-collapsed')) return;
     // 不是推荐列表则跳出
     if (!dom('.Topstory-recommend')) return;
-    const topstoryItem = currentItem.classList.contains('TopstoryItem') ? currentItem : domP(currentItem, 'class', 'TopstoryItem');
+    const topstoryItem = currentItem.classList.contains('TopstoryItem')
+      ? currentItem
+      : domP(currentItem, 'class', 'TopstoryItem');
     if (!topstoryItem || !topstoryItem.nextElementSibling) return;
-    console.log('savePosition', currentItem)
+    console.log('savePosition', currentItem);
     const nextDom = topstoryItem.nextElementSibling as HTMLElement;
-    if (nextDom.getBoundingClientRect().y > 0 && nextDom.getBoundingClientRect().y - window.innerHeight < 0) {
+    if (
+      nextDom.getBoundingClientRect().y > 0 &&
+      nextDom.getBoundingClientRect().y - window.innerHeight < 0
+    ) {
       // 保证收起时的下一项在页面内
       this.prevY = nextDom.offsetTop;
       this.yDocument = document.documentElement.scrollTop;
@@ -28,8 +33,10 @@ export const myRecommendClosePosition = {
     if (currentItem.querySelector('.is-collapsed')) return;
     // 不是推荐列表则跳出
     if (!dom('.Topstory-recommend')) return;
-    console.log('doPosition', currentItem)
-    const topstoryItem = currentItem.classList.contains('TopstoryItem') ? currentItem : domP(currentItem, 'class', 'TopstoryItem');
+    console.log('doPosition', currentItem);
+    const topstoryItem = currentItem.classList.contains('TopstoryItem')
+      ? currentItem
+      : domP(currentItem, 'class', 'TopstoryItem');
     if (!topstoryItem || !topstoryItem.nextElementSibling) return;
     const nextDom = topstoryItem.nextElementSibling as HTMLElement;
     window.scrollTo({ top: this.yDocument - (this.prevY - nextDom.offsetTop) });

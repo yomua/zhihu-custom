@@ -10,7 +10,12 @@ import {
   EZoomImageType,
   EZoomListVideoType,
 } from '../components/select';
-import { IConfigFilter, IConfigHidden, IConfigSuspension, IPfConfig } from './types';
+import {
+  IConfigFilter,
+  IConfigHidden,
+  IConfigSuspension,
+  IPfConfig,
+} from './types';
 
 /** 隐藏内容模块默认为 true 的配置 */
 export const CONFIG_HIDDEN_DEFAULT: IConfigHidden = {
@@ -78,7 +83,7 @@ export const CONFIG_SIMPLE: IPfConfig = {
   hiddenLogo: true,
   hiddenHeader: true,
   // hiddenHeaderScroll: true,
-  hiddenHomePayAsk:true,
+  hiddenHomePayAsk: true,
   hiddenItemActions: true,
   // hiddenAnswerText: true,
   hiddenQuestionShare: true,

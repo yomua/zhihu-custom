@@ -9,7 +9,11 @@ export const initLinkChanger = () => {
     const links = domA(`${name}:not(.ctz-link-changed)`);
     for (let index = 0, linkLen = links.length; index < linkLen; index++) {
       const item = links[index] as HTMLAnchorElement;
-      const hrefFormat = item.href.replace(/^(https|http):\/\/link\.zhihu\.com\/\?target\=/, '') || '';
+      const hrefFormat =
+        item.href.replace(
+          /^(https|http):\/\/link\.zhihu\.com\/\?target\=/,
+          '',
+        ) || '';
       let href = '';
       // 解决 hrefFormat 格式已经是 decode 后的格式
       try {
@@ -29,9 +33,14 @@ export const addAnswerCopyLink = async (contentItem: HTMLElement) => {
   if (!copyAnswerLink) return;
   const prevButton = contentItem.querySelector(`.ctz-copy-answer-link`);
   prevButton && prevButton.remove();
-  const nodeUser = contentItem.querySelector('.AnswerItem-authorInfo>.AuthorInfo');
+  const nodeUser = contentItem.querySelector(
+    '.AnswerItem-authorInfo>.AuthorInfo',
+  );
   if (!nodeUser) return;
-  const nDomButton = createButtonFontSize12('获取回答链接', 'ctz-copy-answer-link');
+  const nDomButton = createButtonFontSize12(
+    '获取回答链接',
+    'ctz-copy-answer-link',
+  );
   nDomButton.onclick = function () {
     const metaUrl = contentItem.querySelector(':scope>[itemprop="url"]');
     if (!metaUrl) return;

@@ -1,10 +1,12 @@
-import { domC, myStorage } from "../../tools";
+import { domC, myStorage } from '../../tools';
 
 /** 内容顶部显示赞同数 nodeItem className: ContentItem-meta */
 export const updateTopVote = async (contentItem: HTMLElement) => {
   const nodeItemMeta = contentItem.querySelector('.ContentItem-meta');
-  const nodeVote = contentItem.querySelector('[itemprop="upvoteCount"]') as HTMLMetaElement;
-  const { topVote } = await myStorage.getConfig()
+  const nodeVote = contentItem.querySelector(
+    '[itemprop="upvoteCount"]',
+  ) as HTMLMetaElement;
+  const { topVote } = await myStorage.getConfig();
   if (!nodeVote || !topVote || !nodeItemMeta) return;
   const vote = nodeVote.content;
   if (+vote === 0) return;

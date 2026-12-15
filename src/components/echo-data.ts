@@ -1,6 +1,9 @@
 import { CLASS_INPUT_CHANGE, CLASS_INPUT_CLICK } from '../misc';
 import { dom, domA, domById, myStorage } from '../tools';
-import { changeReplaceBlockUserSwitchDisabled, echoBlockedContent } from './black-list';
+import {
+  changeReplaceBlockUserSwitchDisabled,
+  echoBlockedContent,
+} from './black-list';
 import { echoMySelect } from './select';
 import { VERSION_RANGE_HAVE_PERCENT } from './size';
 
@@ -8,13 +11,22 @@ import { VERSION_RANGE_HAVE_PERCENT } from './size';
 export const echoData = async () => {
   const config = await myStorage.getConfig(true);
   const textSameName: Record<string, Function> = {
-    globalTitle: (e: HTMLInputElement) => (e.value = config.globalTitle || document.title),
-    customizeCss: (e: HTMLInputElement) => (e.value = config.customizeCss || ''),
+    globalTitle: (e: HTMLInputElement) =>
+      (e.value = config.globalTitle || document.title),
+    customizeCss: (e: HTMLInputElement) =>
+      (e.value = config.customizeCss || ''),
   };
-  const echoText = (even: HTMLInputElement) => (textSameName[even.name] ? textSameName[even.name](even) : (even.value = config[even.name] || ''));
+  const echoText = (even: HTMLInputElement) =>
+    textSameName[even.name]
+      ? textSameName[even.name](even)
+      : (even.value = config[even.name] || '');
   const echo: Record<string, Function> = {
-    radio: (even: HTMLInputElement) => config.hasOwnProperty(even.name) && String(even.value) === String(config[even.name]) && (even.checked = true),
-    checkbox: (even: HTMLInputElement) => (even.checked = config[even.name] || false),
+    radio: (even: HTMLInputElement) =>
+      config.hasOwnProperty(even.name) &&
+      String(even.value) === String(config[even.name]) &&
+      (even.checked = true),
+    checkbox: (even: HTMLInputElement) =>
+      (even.checked = config[even.name] || false),
     text: echoText,
     number: echoText,
     range: (even: HTMLInputElement) => {

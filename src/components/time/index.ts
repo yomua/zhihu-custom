@@ -5,22 +5,34 @@ import { dom, domC, formatTime, myStorage } from '../../tools';
 export const updateItemTime = (contentItem: HTMLElement) => {
   const nodeBox = contentItem.querySelector('.ContentItem-meta');
   if (!nodeBox || contentItem.querySelector(`.${CLASS_TIME_ITEM}`)) return;
-  const dateCreated = contentItem.querySelector('[itemprop="dateCreated"]') as HTMLMetaElement;
-  const datePublished = contentItem.querySelector('[itemprop="datePublished"]') as HTMLMetaElement;
-  const dateModified = contentItem.querySelector('[itemprop="dateModified"]') as HTMLMetaElement;
+  const dateCreated = contentItem.querySelector(
+    '[itemprop="dateCreated"]',
+  ) as HTMLMetaElement;
+  const datePublished = contentItem.querySelector(
+    '[itemprop="datePublished"]',
+  ) as HTMLMetaElement;
+  const dateModified = contentItem.querySelector(
+    '[itemprop="dateModified"]',
+  ) as HTMLMetaElement;
   let innerHTML = '';
   const create = dateCreated ? dateCreated.content || '' : '';
   const published = datePublished ? datePublished.content || '' : '';
   const modified = dateModified ? dateModified.content || '' : '';
-  create && (innerHTML += `<span>创建时间：${formatTime(create, 'YYYY-MM-DD HH:mm:ss', true)}</span>`);
-  published && (innerHTML += `<span>发布时间：${formatTime(published, 'YYYY-MM-DD HH:mm:ss', true)}</span>`);
-  modified && modified !== published && modified !== create && (innerHTML += `<span>｜最后修改时间：${formatTime(modified, 'YYYY-MM-DD HH:mm:ss', true)}</span>`);
+  create &&
+    (innerHTML += `<span>创建时间：${formatTime(create, 'YYYY-MM-DD HH:mm:ss', true)}</span>`);
+  published &&
+    (innerHTML += `<span>发布时间：${formatTime(published, 'YYYY-MM-DD HH:mm:ss', true)}</span>`);
+  modified &&
+    modified !== published &&
+    modified !== create &&
+    (innerHTML += `<span>｜最后修改时间：${formatTime(modified, 'YYYY-MM-DD HH:mm:ss', true)}</span>`);
   nodeBox.appendChild(
     domC('div', {
       className: CLASS_TIME_ITEM,
       innerHTML,
-      style: 'line-height: 24px;padding-top: 2px;font-size: 13px;color: rgb(132, 145, 165);display:inline-block;',
-    })
+      style:
+        'line-height: 24px;padding-top: 2px;font-size: 13px;color: rgb(132, 145, 165);display:inline-block;',
+    }),
   );
 };
 
@@ -49,7 +61,12 @@ export const addQuestionTime = async () => {
   const nodeCreated = dom('[itemprop="dateCreated"]') as HTMLMetaElement;
   const nodeModified = dom('[itemprop="dateModified"]') as HTMLMetaElement;
   const nodeBox = dom('.QuestionPage .QuestionHeader-title');
-  if (!questionCreatedAndModifiedTime || !nodeCreated || !nodeModified || !nodeBox) {
+  if (
+    !questionCreatedAndModifiedTime ||
+    !nodeCreated ||
+    !nodeModified ||
+    !nodeBox
+  ) {
     resetQuestionTime();
     return;
   }
@@ -62,9 +79,11 @@ export const addQuestionTime = async () => {
         className: 'ctz-question-time',
         innerHTML:
           `<span>创建时间：${formatTime(create, 'YYYY-MM-DD HH:mm:ss', true)}</span>` +
-          (modified && modified !== create ? `<span>｜最后修改时间：${formatTime(modified, 'YYYY-MM-DD HH:mm:ss', true)}</span>` : ''),
+          (modified && modified !== create
+            ? `<span>｜最后修改时间：${formatTime(modified, 'YYYY-MM-DD HH:mm:ss', true)}</span>`
+            : ''),
         style: 'color: rgb(132, 145, 165);',
-      })
+      }),
     );
   resetQuestionTime();
 };
@@ -82,7 +101,7 @@ export const addArticleTime = async () => {
       className: 'ctz-article-time',
       style: 'line-height: 30px;color: rgb(132, 145, 165);',
       innerHTML: nodeContentTime.innerText || '',
-    })
+    }),
   );
   setTimeout(() => {
     // 解决页面重载问题

@@ -2,7 +2,12 @@ import { domC, fnReturnStr, myStorage } from '../../tools';
 import { IZhihuCardContent } from '../../types/zhihu/zhihu.type';
 import { CLASS_BLACK_TAG } from './create-html';
 import { addBlockUser, removeBlockUser } from './do-fetch';
-import { BLOCKED_USER_LIST_TYPE, findBlockedUserWithType, IBlockedUser, TBlockedUserListType } from './types';
+import {
+  BLOCKED_USER_LIST_TYPE,
+  findBlockedUserWithType,
+  IBlockedUser,
+  TBlockedUserListType,
+} from './types';
 import { removeItemAfterBlock } from './update';
 
 /** class：黑名单模块盒子 */
@@ -13,17 +18,26 @@ export const CLASS_BTN_ADD_BLOCKED = 'ctz-block-add-blocked';
 export const CLASS_BTN_REMOVE_BLOCKED = 'ctz-block-remove-blocked';
 
 /** 黑名单标识 */
-export const createBlockedUserTagHTML = (showBlockTagType?: boolean, userInfo?: IBlockedUser) =>
+export const createBlockedUserTagHTML = (
+  showBlockTagType?: boolean,
+  userInfo?: IBlockedUser,
+) =>
   `<span class="${CLASS_BLACK_TAG}">黑名单${showBlockTagType && userInfo && userInfo.tags && userInfo.tags.length ? '：' + userInfo.tags.join('、') : ''}</span>`;
 
 /** 添加「屏蔽用户」按钮*/
 export const answerAddBlockButton = async (contentItem: HTMLElement) => {
-  const nodeUser = contentItem.querySelector('.AnswerItem-authorInfo>.AuthorInfo') as HTMLElement;
+  const nodeUser = contentItem.querySelector(
+    '.AnswerItem-authorInfo>.AuthorInfo',
+  ) as HTMLElement;
   if (!nodeUser || !nodeUser.offsetHeight) return;
   if (nodeUser.querySelector(`.${CLASS_BLOCK_USER_BOX}`)) return;
-  const userUrl = (nodeUser.querySelector('meta[itemprop="url"]') as HTMLMetaElement).content;
-  const userName = (nodeUser.querySelector('meta[itemprop="name"]') as HTMLMetaElement).content;
-  const mo =  contentItem.getAttribute('data-za-extra-module') || '{}'
+  const userUrl = (
+    nodeUser.querySelector('meta[itemprop="url"]') as HTMLMetaElement
+  ).content;
+  const userName = (
+    nodeUser.querySelector('meta[itemprop="name"]') as HTMLMetaElement
+  ).content;
+  const mo = contentItem.getAttribute('data-za-extra-module') || '{}';
   if (!JSON.parse(mo).card) return;
   const aContent: IZhihuCardContent = JSON.parse(mo).card.content;
   const userId = aContent.author_member_hash_id || '';
@@ -33,11 +47,18 @@ export const answerAddBlockButton = async (contentItem: HTMLElement) => {
   const { showBlockUserTag, showBlockUser, showBlockUserTagType } = config;
 
   const blockedUserInfo = findBlockedUserWithType(config, userId);
-  let currentBlockedSource: TBlockedUserListType | undefined = blockedUserInfo?.listType;
+  let currentBlockedSource: TBlockedUserListType | undefined =
+    blockedUserInfo?.listType;
   let currentBlockedUser = blockedUserInfo?.user;
   const nBlackBox = domC('div', {
     className: CLASS_BLOCK_USER_BOX,
-    innerHTML: changeBlockedUsersBox(!!blockedUserInfo, showBlockUser, showBlockUserTag, showBlockUserTagType, currentBlockedUser),
+    innerHTML: changeBlockedUsersBox(
+      !!blockedUserInfo,
+      showBlockUser,
+      showBlockUserTag,
+      showBlockUserTagType,
+      currentBlockedUser,
+    ),
   });
   nBlackBox.onclick = async function (ev) {
     const target = ev.target as HTMLElement;
@@ -51,7 +72,13 @@ export const answerAddBlockButton = async (contentItem: HTMLElement) => {
       if (!listType) return;
       currentBlockedSource = listType;
       currentBlockedUser = nextUserInfo;
-      me.innerHTML = changeBlockedUsersBox(true, showBlockUser, showBlockUserTag, showBlockUserTagType, currentBlockedUser);
+      me.innerHTML = changeBlockedUsersBox(
+        true,
+        showBlockUser,
+        showBlockUserTag,
+        showBlockUserTagType,
+        currentBlockedUser,
+      );
       return;
     }
     // 解除屏蔽
@@ -63,7 +90,12 @@ export const answerAddBlockButton = async (contentItem: HTMLElement) => {
       }
       currentBlockedSource = undefined;
       currentBlockedUser = undefined;
-      me.innerHTML = changeBlockedUsersBox(false, showBlockUser, showBlockUserTag, showBlockUserTagType);
+      me.innerHTML = changeBlockedUsersBox(
+        false,
+        showBlockUser,
+        showBlockUserTag,
+        showBlockUserTagType,
+      );
       return;
     }
   };
@@ -78,13 +110,28 @@ export const answerAddBlockButton = async (contentItem: HTMLElement) => {
  * @param showBlockTagType 黑名单用户标签显示类型
  * @param userInfo 黑名单用户信息
  */
-export const changeBlockedUsersBox = (isBlocked: boolean, showBlock?: boolean, showBlockTag?: boolean, showBlockTagType?: boolean, userInfo?: IBlockedUser) => {
+export const changeBlockedUsersBox = (
+  isBlocked: boolean,
+  showBlock?: boolean,
+  showBlockTag?: boolean,
+  showBlockTagType?: boolean,
+  userInfo?: IBlockedUser,
+) => {
   if (isBlocked) {
     return (
-      fnReturnStr(createBlockedUserTagHTML(showBlockTagType, userInfo), showBlockTag) +
-      fnReturnStr(`<button class="${CLASS_BTN_REMOVE_BLOCKED} ctz-button">解除屏蔽</button>`, showBlock)
+      fnReturnStr(
+        createBlockedUserTagHTML(showBlockTagType, userInfo),
+        showBlockTag,
+      ) +
+      fnReturnStr(
+        `<button class="${CLASS_BTN_REMOVE_BLOCKED} ctz-button">解除屏蔽</button>`,
+        showBlock,
+      )
     );
   } else {
-    return fnReturnStr(`<button class="${CLASS_BTN_ADD_BLOCKED} ctz-button">屏蔽用户</button>`, showBlock);
+    return fnReturnStr(
+      `<button class="${CLASS_BTN_ADD_BLOCKED} ctz-button">屏蔽用户</button>`,
+      showBlock,
+    );
   }
 };

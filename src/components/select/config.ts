@@ -75,7 +75,10 @@ export const OPTIONS_MAP: Record<string, IOptionItem[]> = {
   // 替换知乎直达为搜索
   replaceZhidaToSearch: [
     { label: '不替换', value: EReplaceZhidaToSearch.不替换 },
-    { label: '去除知乎直达跳转', value: EReplaceZhidaToSearch.去除知乎直达跳转 },
+    {
+      label: '去除知乎直达跳转',
+      value: EReplaceZhidaToSearch.去除知乎直达跳转,
+    },
     { label: '知乎', value: EReplaceZhidaToSearch.知乎 },
     { label: '必应', value: EReplaceZhidaToSearch.必应 },
     { label: '百度', value: EReplaceZhidaToSearch.百度 },
@@ -138,7 +141,10 @@ export const OPTIONS_MAP: Record<string, IOptionItem[]> = {
 /** 显示修改部分的 select 选择 */
 export const SELECT_BASIS_SHOW: IOptionItem[] = [
   { label: '购物链接显示方式', value: 'linkShopping' },
-  { label: '替换<span class="ctz-zhida">知乎直达<span>✦</span></span>为搜索', value: 'replaceZhidaToSearch' },
+  {
+    label: '替换<span class="ctz-zhida">知乎直达<span>✦</span></span>为搜索',
+    value: 'replaceZhidaToSearch',
+  },
   { label: '回答和文章中的视频显示方式', value: 'videoInAnswerArticle' },
   { label: '问题页面 - 回答收起/展开状态', value: 'answerOpen' },
   { label: '用户主页 - 内容收起/展开状态', value: 'homeContentOpen' },

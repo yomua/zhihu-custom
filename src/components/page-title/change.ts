@@ -31,6 +31,6 @@ export const changeICO = async () => {
       href: ICO_URL[titleIco],
       id: nId,
       rel: 'icon',
-    })
+    }),
   );
 };

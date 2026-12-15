@@ -1,16 +1,25 @@
 import { store } from '../../store';
 import { message } from '../../tools';
-import { BLOCKED_USER_LIST_TYPE, IBlockedUser, isZhihuBlockListFullResponse, TBlockedUserListType } from './types';
+import {
+  BLOCKED_USER_LIST_TYPE,
+  IBlockedUser,
+  isZhihuBlockListFullResponse,
+  TBlockedUserListType,
+} from './types';
 import { removeItemAfterBlock, updateItemAfterBlock } from './update';
 
-const getXSRFToken = () => document.cookie.match(/(?<=_xsrf=)[\w-]+(?=;)/)?.[0] || '';
+const getXSRFToken = () =>
+  document.cookie.match(/(?<=_xsrf=)[\w-]+(?=;)/)?.[0] || '';
 
 interface IAddBlockUserOptions {
   openTagChoose?: boolean;
 }
 
 /** 拉黑用户（屏蔽用户）方法 */
-export const addBlockUser = (userInfo: IBlockedUser, options: IAddBlockUserOptions = {}) => {
+export const addBlockUser = (
+  userInfo: IBlockedUser,
+  options: IAddBlockUserOptions = {},
+) => {
   const { name, urlToken } = userInfo;
   // const message = `是否要屏蔽${name}？\n屏蔽后，对方将不能关注你、向你发私信、评论你的实名回答、使用「@」提及你、邀请你回答问题，但仍然可以查看你的公开信息。`;
   // if (!confirm(message)) return Promise.reject();
@@ -26,12 +35,20 @@ export const addBlockUser = (userInfo: IBlockedUser, options: IAddBlockUserOptio
     })
       .then(async (res) => {
         if (res.ok) {
-          await updateItemAfterBlock(userInfo, BLOCKED_USER_LIST_TYPE.zhihu, options);
+          await updateItemAfterBlock(
+            userInfo,
+            BLOCKED_USER_LIST_TYPE.zhihu,
+            options,
+          );
           resolve(BLOCKED_USER_LIST_TYPE.zhihu);
           return;
         }
         if (await isZhihuBlockListFullResponse(res)) {
-          await updateItemAfterBlock(userInfo, BLOCKED_USER_LIST_TYPE.local, options);
+          await updateItemAfterBlock(
+            userInfo,
+            BLOCKED_USER_LIST_TYPE.local,
+            options,
+          );
           message('知乎黑名单已满，已添加至本地黑名单');
           resolve(BLOCKED_USER_LIST_TYPE.local);
           return;

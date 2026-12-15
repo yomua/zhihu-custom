@@ -24,12 +24,15 @@ export const myFollowRemove = {
       const elementButton = domC('button', {
         className: `${me.className} ${me.classNameRemove} ctz-button-black ctz-button`,
         innerText: '移除关注',
-        style: 'position: absolute;right: 16px;bottom: 16px;background: transparent;',
+        style:
+          'position: absolute;right: 16px;bottom: 16px;background: transparent;',
       });
       elementButton.onclick = function () {
         const nodeThis = this as HTMLButtonElement;
         const nItem = domP(nodeThis, 'class', classNameItem);
-        const nodeHref = nItem ? (nItem.querySelector(classHref) as HTMLAnchorElement) : undefined;
+        const nodeHref = nItem
+          ? (nItem.querySelector(classHref) as HTMLAnchorElement)
+          : undefined;
         const qHref = nodeHref ? nodeHref.href : '';
         if (!qHref) return;
         const nHref = qHref + `?ctzType=${ctzType}`;

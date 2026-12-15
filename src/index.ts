@@ -1,6 +1,9 @@
 import { checkThemeDarkOrLight, myBackground } from './components/background';
 import { myAnswerPagination } from './components/answer-pagination';
-import { interceptResponseForBlocked, topBlockUser } from './components/black-list';
+import {
+  interceptResponseForBlocked,
+  topBlockUser,
+} from './components/black-list';
 import { initBlockedWords } from './components/blocked-words';
 import { canCopy, eventCopy } from './components/copy';
 import { closeExtra, openChange } from './components/ctz-dialog';
@@ -13,19 +16,38 @@ import { echoHistory } from './components/history';
 import { keydownNextImage } from './components/image';
 import { fnJustNumberInAction } from './components/just-number';
 import { myListenAnswer } from './components/listen-answer';
-import { closeCommentDialog, formatCommentAuthors } from './components/listen-comment';
+import {
+  closeCommentDialog,
+  formatCommentAuthors,
+} from './components/listen-comment';
 import { myListenList } from './components/listen-list';
 import { myListenSearchListItem } from './components/listen-search-list-item';
 import { initOneClickInvitation } from './components/one-click-invitation';
 import { myPageFilterSetting } from './components/page-filter-setting';
-import { changeICO, changeTitle, myCachePageTitle } from './components/page-title';
-import { myCollectionExport, printArticle, printPeopleAnswer, printPeopleArticles } from './components/print';
+import {
+  changeICO,
+  changeTitle,
+  myCachePageTitle,
+} from './components/page-title';
+import {
+  myCollectionExport,
+  printArticle,
+  printPeopleAnswer,
+  printPeopleArticles,
+} from './components/print';
 import { closeAllSelect } from './components/select';
 import { changeSizeBeforeResize, mySize } from './components/size';
-import { initSuspensionSwitch, suspensionPickupAttribute } from './components/suspension';
+import {
+  initSuspensionSwitch,
+  suspensionPickupAttribute,
+} from './components/suspension';
 import { addArticleTime, addQuestionTime } from './components/time';
 import { myListenUserHomeList } from './components/user-home';
-import { changeVideoStyle, fixVideoAutoPlay, initVideoDownload } from './components/video';
+import {
+  changeVideoStyle,
+  fixVideoAutoPlay,
+  initVideoDownload,
+} from './components/video';
 import { fnReplaceZhidaToSearch } from './components/zhida-to-search';
 import { CONFIG_DEFAULT } from './config';
 import { initHistoryView } from './init/init-history-view';
@@ -36,7 +58,20 @@ import { doReadMore } from './init/init-top-event-listener';
 import { needRedirect } from './init/redirect';
 import { EXTRA_CLASS_HTML, HTML_HOOTS, ID_EXTRA_DIALOG } from './misc';
 import { store } from './store';
-import { dom, domById, domP, fnAppendStyle, fnLog, formatDataToHump, interceptionResponse, isSafari, mouseEventClick, myStorage, pathnameHasFn, throttle } from './tools';
+import {
+  dom,
+  domById,
+  domP,
+  fnAppendStyle,
+  fnLog,
+  formatDataToHump,
+  interceptionResponse,
+  isSafari,
+  mouseEventClick,
+  myStorage,
+  pathnameHasFn,
+  throttle,
+} from './tools';
 import { IZhihuAnswerTarget } from './types/zhihu/zhihu-answer.type';
 import { INNER_CSS } from './web-resources';
 
@@ -49,7 +84,16 @@ import { INNER_CSS } from './web-resources';
 
   const T0 = performance.now();
   const { hostname, href, pathname, hash } = location;
-  const { setFetchHeaders, getFetchHeaders, findRemoveRecommends, setUserAnswer, setUserArticle, setUserInfo, findRemoveAnswers, setJsInitialData } = store;
+  const {
+    setFetchHeaders,
+    getFetchHeaders,
+    findRemoveRecommends,
+    setUserAnswer,
+    setUserArticle,
+    setUserInfo,
+    findRemoveAnswers,
+    setJsInitialData,
+  } = store;
 
   /** 在启动时注入的内容 */
   async function onDocumentStart() {
@@ -73,8 +117,16 @@ import { INNER_CSS } from './web-resources';
         ...savedConfig,
       };
       // 从旧版单开关迁移到新版四个独立开关，避免升级后覆盖用户原选择。
-      ['listTitleTagQuestion', 'listTitleTagArticle', 'listTitleTagVideo', 'listTitleTagPin'].forEach((key) => {
-        if (savedConfig[key] === undefined && typeof savedConfig.questionTitleTag === 'boolean') {
+      [
+        'listTitleTagQuestion',
+        'listTitleTagArticle',
+        'listTitleTagVideo',
+        'listTitleTagPin',
+      ].forEach((key) => {
+        if (
+          savedConfig[key] === undefined &&
+          typeof savedConfig.questionTitleTag === 'boolean'
+        ) {
           config[key] = savedConfig.questionTitleTag;
         }
       });
@@ -88,7 +140,11 @@ import { INNER_CSS } from './web-resources';
     checkThemeDarkOrLight();
     changeVideoStyle();
 
-    dom('html')!.classList.add(/www\.zhihu\.com\/column/.test(href) ? 'zhuanlan' : EXTRA_CLASS_HTML[hostname]);
+    dom('html')!.classList.add(
+      /www\.zhihu\.com\/column/.test(href)
+        ? 'zhuanlan'
+        : EXTRA_CLASS_HTML[hostname],
+    );
 
     const { fetchInterceptStatus } = config;
     if (fetchInterceptStatus) {
@@ -107,40 +163,57 @@ import { INNER_CSS } from './web-resources';
         }
 
         // 回答分页：问题页 feeds 请求交给分页模块接管（按每页条数计算 limit/连续请求补足；数据足够时挂起，阻断滚动无限加载）
-        const reqUrl: string = typeof url === 'string' ? url : (url && url.url) || String(url);
+        const reqUrl: string =
+          typeof url === 'string' ? url : (url && url.url) || String(url);
         const request = /\/api\/v4\/questions\/[^/]+\/feeds/.test(reqUrl)
           ? myAnswerPagination.fetchFeeds(originFetch, url, reqUrl, opt)
           : originFetch(url, opt);
 
         return request.then((res) => {
           // 推荐列表
-          interceptionResponse(res, /\/api\/v3\/feed\/topstory\/recommend/, (r) => {
-            myListenList.dataLoad();
-            findRemoveRecommends(r.data);
-          });
+          interceptionResponse(
+            res,
+            /\/api\/v3\/feed\/topstory\/recommend/,
+            (r) => {
+              myListenList.dataLoad();
+              findRemoveRecommends(r.data);
+            },
+          );
           // 关注列表
           interceptionResponse(res, /\/api\/v3\/moments/, (r) => {
             myListenList.dataLoad();
           });
 
           // 用户主页回答
-          interceptionResponse(res, /\api\/v4\/members\/[^/]+\/answers/, (r) => setUserAnswer(r.data, res.url));
+          interceptionResponse(res, /\api\/v4\/members\/[^/]+\/answers/, (r) =>
+            setUserAnswer(r.data, res.url),
+          );
           // 用户主页文章
-          interceptionResponse(res, /\api\/v4\/members\/[^/]+\/articles/, (r) => setUserArticle(r.data, res.url));
+          interceptionResponse(res, /\api\/v4\/members\/[^/]+\/articles/, (r) =>
+            setUserArticle(r.data, res.url),
+          );
           // 个人信息
           interceptionResponse(res, /\/api\/v4\/me\?/, (r) => {
             setUserInfo(r);
             appendHomeLink();
           });
           // 评论
-          interceptionResponse(res, /\/api\/v4\/comment_v5/, (r) => formatCommentAuthors(r.data));
+          interceptionResponse(res, /\/api\/v4\/comment_v5/, (r) =>
+            formatCommentAuthors(r.data),
+          );
           // 回答内容
-          interceptionResponse(res, /\/api\/v4\/questions\/[^/]+\/feeds/, (r) => {
-            myListenAnswer.dataLoad();
-            const answerTargets = r.data.map((i: any) => formatDataToHump(i.target));
-            findRemoveAnswers(answerTargets);
-            myAnswerPagination.onFeedsResponse(r, res.url);
-          });
+          interceptionResponse(
+            res,
+            /\/api\/v4\/questions\/[^/]+\/feeds/,
+            (r) => {
+              myListenAnswer.dataLoad();
+              const answerTargets = r.data.map((i: any) =>
+                formatDataToHump(i.target),
+              );
+              findRemoveAnswers(answerTargets);
+              myAnswerPagination.onFeedsResponse(r, res.url);
+            },
+          );
           interceptResponseForBlocked(res, opt);
 
           return res;
@@ -161,18 +234,24 @@ import { INNER_CSS } from './web-resources';
 
     if (HTML_HOOTS.includes(hostname) && !window.frameElement) {
       try {
-        const JsData = JSON.parse(domById('js-initialData') ? domById('js-initialData')!.innerText : '{}');
+        const JsData = JSON.parse(
+          domById('js-initialData')
+            ? domById('js-initialData')!.innerText
+            : '{}',
+        );
         setJsInitialData(JsData);
         // 获取JS默认缓存的列表数据
         try {
-          const prevRecommend = JsData.initialState.topstory.recommend.serverPayloadOrigin.data;
+          const prevRecommend =
+            JsData.initialState.topstory.recommend.serverPayloadOrigin.data;
           findRemoveRecommends(prevRecommend || []);
         } catch {}
 
         // 获取JS默认缓存的回答数据
         try {
           const prevAnswers = JsData.initialState.entities.answers;
-          const answerTargets: IZhihuAnswerTarget[] = Object.values(prevAnswers);
+          const answerTargets: IZhihuAnswerTarget[] =
+            Object.values(prevAnswers);
           answerTargets.length && findRemoveAnswers(answerTargets);
         } catch {}
       } catch {}
@@ -214,7 +293,9 @@ import { INNER_CSS } from './web-resources';
       }
     }
 
-    fnLog(`加载完毕, 加载时长: ${Math.floor((performance.now() - T0) / 10) / 100}s, 可使用 shift + . 或点击左侧眼睛按钮唤起修改器弹窗`);
+    fnLog(
+      `加载完毕, 加载时长: ${Math.floor((performance.now() - T0) / 10) / 100}s, 可使用 shift + . 或点击左侧眼睛按钮唤起修改器弹窗`,
+    );
   };
 
   /** 根据页面路由不同执行的对应方法 */
@@ -243,7 +324,8 @@ import { INNER_CSS } from './web-resources';
   /** 页面路由变化, 部分操作方法 */
   const changeHistory = () => {
     // 只改动 hash 的情况下不进行更新
-    if (location.hash !== prevHash && prevPathname === location.pathname) return;
+    if (location.hash !== prevHash && prevPathname === location.pathname)
+      return;
     prevHash = location.hash;
     prevPathname = location.pathname;
     historyToChangePathname();
@@ -262,7 +344,9 @@ import { INNER_CSS } from './web-resources';
   window.addEventListener('load', () => {
     // 如果存在登录弹窗则移除
     const nodeSignModal = dom('.signFlowModal');
-    const nodeSignClose = nodeSignModal && (nodeSignModal.querySelector('.Modal-closeButton') as HTMLButtonElement);
+    const nodeSignClose =
+      nodeSignModal &&
+      (nodeSignModal.querySelector('.Modal-closeButton') as HTMLButtonElement);
     nodeSignClose && nodeSignClose.click();
 
     if (hostname === 'zhuanlan.zhihu.com') {
@@ -287,7 +371,7 @@ import { INNER_CSS } from './web-resources';
     throttle(() => {
       fnJustNumberInAction();
       canCopy();
-    })
+    }),
   );
 
   // window.addEventListener('keyup', async (event) => {
@@ -310,7 +394,9 @@ import { INNER_CSS } from './web-resources';
     if (event.key === 'Escape') {
       if (domById(ID_EXTRA_DIALOG)!.dataset.status === 'open') {
         closeExtra();
-      } else if (domById('CTZ_OPEN_CLOSE')!.getAttribute('data-close') === '0') {
+      } else if (
+        domById('CTZ_OPEN_CLOSE')!.getAttribute('data-close') === '0'
+      ) {
         openChange();
       }
 
@@ -336,7 +422,10 @@ import { INNER_CSS } from './web-resources';
   document.addEventListener('click', function (event) {
     const target = event.target as HTMLElement;
     // 如果不是下拉选择则关闭所有
-    if (!target.classList.contains('ctz-select') && !domP(target, 'class', 'ctz-select')) {
+    if (
+      !target.classList.contains('ctz-select') &&
+      !domP(target, 'class', 'ctz-select')
+    ) {
       closeAllSelect();
     }
   });

@@ -5,7 +5,10 @@ import { CLASS_VIDEO_ONE, CLASS_VIDEO_TWO } from './download';
 /** 修改回答和列表中的视频样式 */
 export const changeVideoStyle = async () => {
   const { videoInAnswerArticle } = await myStorage.getConfig();
-  fnAppendStyle('CTZ_STYLE_VIDEO', STYLE_VIDEO[videoInAnswerArticle || EVideoInAnswerArticle.默认]);
+  fnAppendStyle(
+    'CTZ_STYLE_VIDEO',
+    STYLE_VIDEO[videoInAnswerArticle || EVideoInAnswerArticle.默认],
+  );
 };
 
 const STYLE_VIDEO = {
