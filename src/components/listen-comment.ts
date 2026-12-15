@@ -198,9 +198,15 @@ const formatComments = async (
     )
       continue;
 
+    // const itemUserBox = item.querySelector(
+    //   `${commentBoxClass} .css-1bklfe6 .css-swj9d4`,
+    // ) as HTMLElement;
+
+    // 删掉 commentBoxClass, 每个人的 commentBoxClass 可能不一样, 导致无法正确识别
     const itemUserBox = item.querySelector(
-      `${commentBoxClass} .css-1bklfe6 .css-swj9d4`,
+      `.css-1bklfe6 .css-swj9d4`,
     ) as HTMLElement;
+
     if (!itemUserBox) continue;
     /** 获取当前评论的用户信息，可能有两条的情况（回复评论） */
     const itemCommentUsers = itemUserBox.querySelectorAll('.css-1tww9qq');
