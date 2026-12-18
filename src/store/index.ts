@@ -25,6 +25,8 @@ class Store {
   removeRecommendMap = new Map<string, string>();
   /** 评论区用户信息集合 */
   commendAuthors: IBlockedUser[] = [];
+  /** 仅自己可见的评论 ID 集合 */
+  selfVisibleCommentIds: string[] = [];
   /** 当前用户主页的回答内容 */
   userAnswers: any[] = [];
   userAnswersRequestUrl = '';
@@ -53,6 +55,8 @@ class Store {
     this.getUserArticleRequestUrl = this.getUserArticleRequestUrl.bind(this);
     this.setCommentAuthors = this.setCommentAuthors.bind(this);
     this.getCommentAuthors = this.getCommentAuthors.bind(this);
+    this.setSelfVisibleCommentIds = this.setSelfVisibleCommentIds.bind(this);
+    this.getSelfVisibleCommentIds = this.getSelfVisibleCommentIds.bind(this);
     this.findRemoveAnswers = this.findRemoveAnswers.bind(this);
     this.getRemoveAnswers = this.getRemoveAnswers.bind(this);
     this.setJsInitialData = this.setJsInitialData.bind(this);
@@ -142,6 +146,12 @@ class Store {
   }
   getCommentAuthors() {
     return this.commendAuthors;
+  }
+  setSelfVisibleCommentIds(ids: string[]) {
+    this.selfVisibleCommentIds = ids;
+  }
+  getSelfVisibleCommentIds() {
+    return this.selfVisibleCommentIds;
   }
 
   async findRemoveAnswers(answers: IZhihuAnswerTarget[]) {

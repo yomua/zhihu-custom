@@ -27,9 +27,21 @@ import {
 export const formatCommentAuthors = (data: any[]) => {
   const { setCommentAuthors, getCommentAuthors } = store;
   const commentAuthors: IBlockedUser[] = [...getCommentAuthors()];
+  const { setSelfVisibleCommentIds, getSelfVisibleCommentIds } = store;
+  const selfVisibleCommentIds: string[] = [...getSelfVisibleCommentIds()];
   const fnAuthor = (data: any[]) => {
     if (!data) return;
     data.forEach((item) => {
+      // 记录仅自己可见的评论 ID：仅自己可见，或不能点赞（can_like 为 false）
+      const commentId = String(item.id);
+      if (
+        (item.is_visible_only_to_myself === true ||
+          item.can_like === false) &&
+        !selfVisibleCommentIds.includes(commentId)
+      ) {
+        selfVisibleCommentIds.push(commentId);
+      }
+
       const author = item.author;
       const replyToAuthor = item.reply_to_author;
       if (author && !commentAuthors.some((i) => i.id === author.id)) {
@@ -58,6 +70,7 @@ export const formatCommentAuthors = (data: any[]) => {
   };
   fnAuthor(data);
   setCommentAuthors(commentAuthors);
+  setSelfVisibleCommentIds(selfVisibleCommentIds);
 
   // 处理完接口数据后扫描评论区
   doListenComment();
@@ -89,7 +102,7 @@ export const doListenComment = async () => {
     });
   }
 
-  const { setCommentAuthors } = store;
+  const { setCommentAuthors, setSelfVisibleCommentIds } = store;
   /** 页面中的评论容器 */
   const nodeCommentInPages = domA(`.css-18ld3w0`);
   /** 弹窗中的评论容器 */
@@ -97,6 +110,8 @@ export const doListenComment = async () => {
   if (!nodeCommentInPages.length && !nodeCommentDialogs.length) {
     // 不存在评论内容则清除评论用户信息
     setCommentAuthors([]);
+    // 不存在评论内容则清除仅自己可见的评论 ID
+    setSelfVisibleCommentIds([]);
     return;
   }
 
@@ -118,6 +133,10 @@ export const doListenComment = async () => {
 const ATTR_ID = 'data-id';
 const CLASS_BLOCKED_CONTENT_REPLACEMENT = 'ctz-blocked-content-replacement';
 const BLOCKED_CONTENT_REPLACEMENT_TEXT = `<span class="ctz-blocked-content-replacement-text">***</span>`;
+/** class：评论「仅自己可见」标识 */
+const CLASS_COMMENT_SELF_VISIBLE = 'ctz-comment-self-visible';
+/** 评论「仅自己可见」标识文字 */
+const COMMENT_SELF_VISIBLE_TEXT = '仅自己可见';
 
 const buttonListener = () => setTimeout(doListenComment, 500);
 
@@ -154,6 +173,29 @@ const replaceBlockedCommentContent = (
     createBlockedUserTagHTML(showBlockUserTagType, blockedUser);
   commentContent.classList.add(CLASS_BLOCKED_CONTENT_REPLACEMENT);
   fnLog('已将黑名单用户的评论替换为 ***，' + `${blockedUser.name}`);
+};
+
+/**
+ * 为仅自己可见的评论添加「仅自己可见」文字标识
+ * 独立于黑名单相关按钮的处理，并位于这些按钮的右侧
+ * @param item 评论项（含 data-id）
+ * @param userOne 评论作者所在的用户行
+ */
+const addCommentSelfVisibleTag = (
+  item: HTMLElement,
+  userOne: Element,
+) => {
+  const commentId = item.getAttribute(ATTR_ID);
+  if (!commentId) return;
+  if (!store.getSelfVisibleCommentIds().includes(commentId)) return;
+  // 已经添加过标识的不再处理
+  if (userOne.querySelector(`.${CLASS_COMMENT_SELF_VISIBLE}`)) return;
+  userOne.append(
+    domC('span', {
+      className: CLASS_COMMENT_SELF_VISIBLE,
+      innerHTML: COMMENT_SELF_VISIBLE_TEXT,
+    }),
+  );
 };
 
 /** 处理评论 */
@@ -214,7 +256,7 @@ const formatComments = async (
     let isHidden = false;
     let blockedUserToReplace: IBlockedUser | undefined = undefined;
 
-    itemCommentUsers.forEach(async (userOne, index) => {
+    itemCommentUsers.forEach((userOne, index) => {
       if (isHidden) return;
       const userLink = userOne.querySelector(
         '.css-1gomreu a',
@@ -296,6 +338,8 @@ const formatComments = async (
         }
       };
       userOne.append(nBox);
+      // 仅自己可见的评论：仅在评论作者行添加标识，位于黑名单相关按钮的右侧
+      if (index === 0) addCommentSelfVisibleTag(item, userOne);
     });
 
     if (isHidden) {
